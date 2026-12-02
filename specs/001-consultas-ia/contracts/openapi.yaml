@@ -1,0 +1,125 @@
+openapi: 3.1.0
+info:
+  title: API de consultas de Tiza.ia
+  version: 1.0.0
+  description: >
+    Contrato del endpoint del MVP para enviar consultas jurídicas generales.
+    No enviar datos personales ni contenido jurídico sensible o confidencial.
+servers:
+  - url: http://127.0.0.1:8000
+    description: Desarrollo local
+paths:
+  /api/consultas/:
+    post:
+      operationId: enviarConsulta
+      summary: Envía una consulta o continúa una conversación activa
+      description: >
+        Si no se entrega conversation_id, inicia una conversación asociada a la sesión
+        anónima actual. Si se entrega, continúa solo una conversación perteneciente a
+        esa misma sesión. El contexto expira por inactividad.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: X-CSRFToken
+          in: header
+          required: true
+          description: Token CSRF obtenido al cargar la página de Tiza.ia.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - consulta
+              properties:
+                consulta:
+                  type: string
+                  minLength: 1
+                  description: Consulta jurídica general; no puede contener solo espacios.
+                conversation_id:
+                  type: string
+                  format: uuid
+                  description: Omitir para empezar una conversación nueva.
+            examples:
+              nueva:
+                summary: Iniciar una conversación
+                value:
+                  consulta: ¿Qué principios generales orientan la convivencia escolar?
+              seguimiento:
+                summary: Continuar una conversación
+                value:
+                  conversation_id: 8f4bca7e-c9f6-4e31-b988-048634ac3012
+                  consulta: ¿Cómo se comunican esos principios a las familias?
+      responses:
+        "200":
+          description: Respuesta recibida y turno guardado en el contexto activo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - conversation_id
+                  - respuesta
+                properties:
+                  conversation_id:
+                    type: string
+                    format: uuid
+                  respuesta:
+                    type: string
+                    minLength: 1
+              example:
+                conversation_id: 8f4bca7e-c9f6-4e31-b988-048634ac3012
+                respuesta: La convivencia escolar se orienta por principios de respeto, participación y responsabilidad.
+        "400":
+          description: JSON inválido, consulta ausente o consulta vacía.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Cookie o validación CSRF ausente o inválida.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Conversación inexistente, expirada o no perteneciente a la sesión.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: El proveedor falló o no devolvió una respuesta utilizable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: El proveedor excedió el timeout configurado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sessionid
+  schemas:
+    Error:
+      type: object
+      required:
+        - error
+        - mensaje
+      properties:
+        error:
+          type: string
+          description: Código de error estable para el cliente.
+        mensaje:
+          type: string
+          description: Mensaje seguro y comprensible; nunca incluye secretos ni trazas.
