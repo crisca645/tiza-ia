@@ -16,6 +16,11 @@
     let identificadorConversacion = null;
     let temporizadorEspera = null;
 
+    function mostrarEstado(mensaje, estadoVisual) {
+        estado.textContent = mensaje;
+        estado.dataset.estado = estadoVisual;
+    }
+
     function agregarMensaje(rol, contenido) {
         const elemento = document.createElement("li");
         const etiqueta = document.createElement("strong");
@@ -32,7 +37,10 @@
         const consulta = campoConsulta.value;
 
         if (!consulta.trim()) {
-            estado.textContent = "Escribe una consulta antes de enviarla.";
+            mostrarEstado(
+                "Escribe una consulta antes de enviarla.",
+                "error",
+            );
             campoConsulta.focus();
             return;
         }
@@ -43,10 +51,12 @@
         }
 
         botonEnvio.disabled = true;
-        estado.textContent = "Procesando tu consulta...";
+        mostrarEstado("Procesando tu consulta...", "espera");
         temporizadorEspera = window.setTimeout(() => {
-            estado.textContent =
-                "La consulta sigue procesándose. Puedes esperar la respuesta.";
+            mostrarEstado(
+                "La consulta sigue procesándose. Puedes esperar la respuesta.",
+                "espera-prolongada",
+            );
         }, 10000);
 
         try {
@@ -88,12 +98,14 @@
             agregarMensaje("user", consulta);
             agregarMensaje("assistant", datosRespuesta.respuesta);
             campoConsulta.value = "";
-            estado.textContent = "Respuesta recibida.";
+            mostrarEstado("Respuesta recibida.", "exito");
         } catch (error) {
-            estado.textContent =
+            mostrarEstado(
                 error instanceof Error
                     ? error.message
-                    : "No se pudo enviar la consulta. Inténtalo de nuevo.";
+                    : "No se pudo enviar la consulta. Inténtalo de nuevo.",
+                "error",
+            );
         } finally {
             window.clearTimeout(temporizadorEspera);
             temporizadorEspera = null;

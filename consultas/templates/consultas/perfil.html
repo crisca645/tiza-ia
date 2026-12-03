@@ -1,23 +1,25 @@
+{% extends "consultas/base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Perfil de usuario</title>
-    <script defer src="{% static 'consultas/perfil.js' %}"></script>
-</head>
-<body>
-    <main>
-        <h1>Completa tu perfil</h1>
-        <p><a href="{% url 'consultas:inicio' %}">Volver a consultas</a></p>
 
-        <dl>
+{% block title %}Perfil de usuario | Tiza.ia{% endblock %}
+
+{% block scripts %}
+    <script defer src="{% static 'consultas/perfil.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <section class="panel-perfil tarjeta">
+        <h1>Completa tu perfil</h1>
+        <p class="enlace-regreso">
+            <a href="{% url 'consultas:inicio' %}">Volver a consultas</a>
+        </p>
+
+        <dl class="datos-perfil">
             <dt>Nombre</dt>
             <dd>{{ identidad.name }}</dd>
         </dl>
 
-        <form id="formulario-perfil">
+        <form id="formulario-perfil" class="formulario-perfil">
             {% csrf_token %}
             <label for="institution">Institución educativa</label>
             <input
@@ -30,7 +32,12 @@
             >
             <button type="submit">Guardar perfil</button>
         </form>
-        <p id="estado-perfil" role="status" aria-live="polite"></p>
-    </main>
-</body>
-</html>
+        <p
+            id="estado-perfil"
+            class="estado"
+            data-estado="informativo"
+            role="status"
+            aria-live="polite"
+        ></p>
+    </section>
+{% endblock %}

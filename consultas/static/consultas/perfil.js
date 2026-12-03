@@ -12,9 +12,14 @@
     );
     const estado = document.querySelector("#estado-perfil");
 
+    function mostrarEstado(mensaje, estadoVisual) {
+        estado.textContent = mensaje;
+        estado.dataset.estado = estadoVisual;
+    }
+
     formulario.addEventListener("submit", async (evento) => {
         evento.preventDefault();
-        estado.textContent = "Guardando perfil...";
+        mostrarEstado("Guardando perfil...", "espera");
 
         try {
             const respuesta = await fetch("/cuenta/perfil/", {
@@ -34,12 +39,14 @@
                     datos.mensaje || "No se pudo guardar el perfil.",
                 );
             }
-            estado.textContent = "Perfil guardado.";
+            mostrarEstado("Perfil guardado.", "exito");
         } catch (error) {
-            estado.textContent =
+            mostrarEstado(
                 error instanceof Error
                     ? error.message
-                    : "No se pudo guardar el perfil. Inténtalo de nuevo.";
+                    : "No se pudo guardar el perfil. Inténtalo de nuevo.",
+                "error",
+            );
         }
     });
 })();

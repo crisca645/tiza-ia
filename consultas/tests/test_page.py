@@ -33,7 +33,8 @@ class PruebasPaginaConsulta(TestCase):
         self.assertContains(respuesta, "app.js")
         self.assertContains(respuesta, 'action="/logout/"')
         self.assertContains(respuesta, 'href="/cuenta/perfil/"')
-        self.assertContains(respuesta, 'href="/login/"')
+        self.assertContains(respuesta, "Cerrar sesión")
+        self.assertNotContains(respuesta, "Iniciar sesión")
         self.assertContains(respuesta, 'name="csrfmiddlewaretoken"')
 
         ruta_javascript = (

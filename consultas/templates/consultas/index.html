@@ -1,42 +1,51 @@
+{% extends "consultas/base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Consultas jurídicas educativas</title>
+
+{% block title %}Consultas jurídicas educativas | Tiza.ia{% endblock %}
+
+{% block scripts %}
     <script defer src="{% static 'consultas/app.js' %}"></script>
-</head>
-<body>
-    <main>
-        <h1>Consultas jurídicas educativas</h1>
-        <nav aria-label="Cuenta de usuario">
-            <a href="{% url 'consultas:perfil' %}">Mi perfil</a>
-            <a href="{% url 'consultas:login' %}">Iniciar sesión</a>
-            <form action="{% url 'consultas:logout' %}" method="post">
+{% endblock %}
+
+{% block content %}
+    <div class="distribucion-consulta">
+        <section class="panel-consulta tarjeta">
+            <h1>Consultas jurídicas educativas</h1>
+            <p id="aviso-privacidad" class="aviso-privacidad">
+                No ingreses datos personales ni información sensible o confidencial.
+            </p>
+
+            <form id="formulario-consulta" class="formulario-consulta">
                 {% csrf_token %}
-                <button type="submit">Cerrar sesión</button>
+                <label for="consulta">Escribe tu consulta jurídica</label>
+                <textarea
+                    id="consulta"
+                    name="consulta"
+                    rows="5"
+                    required
+                    aria-describedby="aviso-privacidad"
+                ></textarea>
+                <button type="submit">Enviar consulta</button>
             </form>
-        </nav>
-        <p id="aviso-privacidad">
-            No ingreses datos personales ni información sensible o confidencial.
-        </p>
 
-        <form id="formulario-consulta">
-            {% csrf_token %}
-            <label for="consulta">Escribe tu consulta jurídica</label>
-            <textarea
-                id="consulta"
-                name="consulta"
-                rows="5"
-                required
-                aria-describedby="aviso-privacidad"
-            ></textarea>
-            <button type="submit">Enviar consulta</button>
-        </form>
+            <p
+                id="estado"
+                class="estado"
+                data-estado="informativo"
+                role="status"
+                aria-live="polite"
+            ></p>
+        </section>
 
-        <p id="estado" role="status" aria-live="polite"></p>
-        <ol id="mensajes" aria-label="Mensajes de la conversación"></ol>
-    </main>
-</body>
-</html>
+        <aside
+            class="panel-historial tarjeta"
+            aria-labelledby="titulo-historial"
+        >
+            <h2 id="titulo-historial">Historial de la conversación</h2>
+            <ol id="mensajes" aria-label="Mensajes de la conversación"></ol>
+            <p class="estado-vacio" role="status">
+                Aún no hay mensajes en esta conversación
+            </p>
+        </aside>
+    </div>
+{% endblock %}

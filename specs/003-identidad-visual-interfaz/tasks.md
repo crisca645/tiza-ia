@@ -12,9 +12,9 @@
 
 **Prueba independiente**: las pruebas Django localizan los recursos de fuente y la hoja de estilos, confirman licencia y uso local y comprueban las variables principales de color sin referencias a proveedores externos.
 
-- [ ] T001 Escribir primero pruebas Django para comprobar en `consultas/tests/test_page.py` que existe una sola hoja de estilos, que define las variables de paleta requeridas, que las dos familias se cargan desde recursos locales y que los archivos de fuente incluyen sus licencias OFL; estas pruebas deben fallar antes de agregar los recursos.
-- [ ] T002 Obtener de las fuentes oficiales Poppins y DM Sans con cobertura de caracteres latinos para español, y guardar los archivos y el `OFL.txt` correspondiente en `consultas/static/consultas/fonts/poppins/` y `consultas/static/consultas/fonts/dm-sans/`, sin añadir enlaces de carga externa ni dependencias.
-- [ ] T003 Crear `consultas/static/consultas/styles.css` como única hoja de estilos, con variables para `#0F7B63`, `#17382A`, `#9CC9B9`, `#F2C14E` y `#FFFFFF`; definir las fuentes locales, estilos globales, contraste, foco visible y reglas base adaptables, reservando el dorado para decoración cuando no alcance contraste de texto.
+- [X] T001 Escribir primero pruebas Django para comprobar en `consultas/tests/test_visual_identity.py` que existe una sola hoja de estilos, que define las variables de paleta requeridas, que las dos familias se cargan desde recursos locales y que los archivos de fuente incluyen sus licencias OFL; estas pruebas deben fallar antes de agregar los recursos.
+- [X] T002 Obtener de las fuentes oficiales Poppins y DM Sans con cobertura de caracteres latinos para español, y guardar los archivos y el `OFL.txt` correspondiente en `consultas/static/consultas/fonts/poppins/` y `consultas/static/consultas/fonts/dm-sans/`, sin añadir enlaces de carga externa ni dependencias.
+- [X] T003 Crear `consultas/static/consultas/styles.css` como única hoja de estilos, con variables para `#0F7B63`, `#17382A`, `#9CC9B9`, `#F2C14E` y `#FFFFFF`; definir las fuentes locales, estilos globales, contraste, foco visible y reglas base adaptables, reservando el dorado para decoración cuando no alcance contraste de texto.
 
 **Checkpoint — Grupo 1**: revisar fuentes, licencias y base de estilos antes de continuar.
 
@@ -26,8 +26,8 @@
 
 **Prueba independiente**: las páginas de consulta y perfil se renderizan con la plantilla base y contienen referencias locales al logo y a la hoja de estilos; los recursos estáticos se pueden localizar.
 
-- [ ] T004 Escribir pruebas Django en `consultas/tests/test_page.py` que comprueben que las respuestas de `/` y `/cuenta/perfil/` usan `consultas/base.html`, incluyen la cabecera con navegación y logo, y enlazan `styles.css`; comprobar también que el logo se encuentra en los archivos estáticos.
-- [ ] T005 Copiar `assets/tiza_logo.jpeg` sin editar el original a `consultas/static/consultas/images/tiza_logo.jpeg`, crear `consultas/templates/consultas/base.html` con cabecera, navegación y enlace a `styles.css`, y adaptar `consultas/templates/consultas/index.html` y `consultas/templates/consultas/perfil.html` para que extiendan la base conservando formularios, CSRF, IDs, enlaces y scripts existentes.
+- [X] T004 Escribir pruebas Django en `consultas/tests/test_visual_identity.py` que comprueben que las respuestas de `/` y `/cuenta/perfil/` usan `consultas/base.html`, incluyen la cabecera con navegación y logo, y enlazan `styles.css`; comprobar también que el logo se encuentra en los archivos estáticos.
+- [X] T005 Copiar `assets/tiza_logo.jpeg` sin editar el original a `consultas/static/consultas/images/tiza_logo.jpeg`, crear `consultas/templates/consultas/base.html` con cabecera, navegación y enlace a `styles.css`, y adaptar `consultas/templates/consultas/index.html` y `consultas/templates/consultas/perfil.html` para que extiendan la base conservando formularios, CSRF, IDs, enlaces y scripts existentes.
 
 **Checkpoint — Grupo 2**: revisar la herencia de plantillas y la presentación del logo original sobre su contenedor claro.
 
@@ -41,11 +41,11 @@
 
 ### Pruebas de Historia 1 — escribir antes de implementar
 
-- [ ] T006 [US1] Añadir pruebas en `consultas/tests/test_page.py` para verificar la estructura semántica del área central de consulta y el panel de mensajes de la conversación activa, incluyendo que se conservan el formulario, el botón de envío y el aviso de privacidad.
+- [X] T006 [US1] Añadir pruebas en `consultas/tests/test_visual_identity.py` para verificar la estructura semántica del área central de consulta y el panel de mensajes de la conversación activa, incluyendo que se conservan el formulario, el botón de envío y el aviso de privacidad.
 
 ### Implementación de Historia 1
 
-- [ ] T007 [US1] Adaptar `consultas/templates/consultas/index.html` y `consultas/static/consultas/styles.css` para presentar la consulta central junto al historial en computador y apilar ambos en celular; conservar los IDs, el orden de mensajes, el texto ingresado, el formulario CSRF y el comportamiento actual de `consultas/static/consultas/app.js`.
+- [X] T007 [US1] Adaptar `consultas/templates/consultas/index.html` y `consultas/static/consultas/styles.css` para presentar la consulta central junto al historial en computador y apilar ambos en celular; conservar los IDs, el orden de mensajes, el texto ingresado, el formulario CSRF y el comportamiento actual de `consultas/static/consultas/app.js`.
 
 **Checkpoint — Historia 1**: verificar de forma independiente la consulta y el historial activo en la estructura renderizada.
 
@@ -59,11 +59,11 @@
 
 ### Pruebas de Historia 2 — escribir antes de implementar
 
-- [ ] T008 [US2] Añadir pruebas en `consultas/tests/test_page.py` para verificar que el perfil presenta nombre e institución en la estructura visual común, mantiene su formulario y enlace de regreso, y conserva las acciones locales de cuenta sin cambiar la ruta de inicio de sesión.
+- [X] T008 [US2] Añadir pruebas en `consultas/tests/test_visual_identity.py` para verificar que el perfil presenta nombre e institución en la estructura visual común, mantiene su formulario y enlace de regreso, y conserva las acciones locales de cuenta sin cambiar la ruta de inicio de sesión.
 
 ### Implementación de Historia 2
 
-- [ ] T009 [US2] Adaptar `consultas/templates/consultas/perfil.html` y `consultas/static/consultas/styles.css` para presentar los campos, el guardado y la navegación del perfil con la cabecera compartida y diseño adaptable; conservar los nombres de campo, CSRF, IDs y el comportamiento de `consultas/static/consultas/perfil.js`.
+- [X] T009 [US2] Adaptar `consultas/templates/consultas/perfil.html` y `consultas/static/consultas/styles.css` para presentar los campos, el guardado y la navegación del perfil con la cabecera compartida y diseño adaptable; conservar los nombres de campo, CSRF, IDs y el comportamiento de `consultas/static/consultas/perfil.js`.
 
 **Checkpoint — Historia 2**: verificar el perfil y la navegación local; la pantalla alojada por el proveedor externo permanece fuera del control de estas plantillas.
 
@@ -77,11 +77,11 @@
 
 ### Pruebas de Historia 3 — escribir antes de implementar
 
-- [ ] T010 [US3] Añadir pruebas Django en `consultas/tests/test_page.py` que comprueben las áreas de estado de consulta y perfil, y verifiquen que `consultas/static/consultas/app.js` y `consultas/static/consultas/perfil.js` identifican los estados visuales existentes sin alterar rutas o solicitudes.
+- [X] T010 [US3] Añadir pruebas Django en `consultas/tests/test_visual_identity.py` que comprueben las áreas de estado de consulta y perfil, y verifiquen que `consultas/static/consultas/app.js` y `consultas/static/consultas/perfil.js` identifican los estados visuales existentes sin alterar rutas o solicitudes.
 
 ### Implementación de Historia 3
 
-- [ ] T011 [US3] Actualizar `consultas/static/consultas/app.js`, `consultas/static/consultas/perfil.js` y `consultas/static/consultas/styles.css` para marcar y distinguir visualmente espera, espera prolongada, éxito y error; conservar los mensajes, el temporizador, las solicitudes, CSRF, el texto de consulta ante fallos y los reintentos existentes.
+- [X] T011 [US3] Actualizar `consultas/static/consultas/app.js`, `consultas/static/consultas/perfil.js` y `consultas/static/consultas/styles.css` para marcar y distinguir visualmente espera, espera prolongada, éxito y error; conservar los mensajes, el temporizador, las solicitudes, CSRF, el texto de consulta ante fallos y los reintentos existentes.
 
 **Checkpoint — Grupo 3**: revisar la aplicación completa en consulta, perfil y estados de interfaz antes del cierre.
 
@@ -91,8 +91,8 @@
 
 **Propósito**: comprobar regresiones y validar visualmente el resultado en computador y celular.
 
-- [ ] T012 Ejecutar la suite completa con `python manage.py test` desde `manage.py`, usando `PYTHON_DOTENV_DISABLED=1` y valores sintéticos de prueba; confirmar que pasan las pruebas existentes y las de `consultas/tests/test_page.py`, sin contactar Auth0 ni Gemini.
-- [ ] T013 Realizar como última tarea la revisión visual manual en computador y celular conforme a `specs/003-identidad-visual-interfaz/quickstart.md`: comprobar anchos de 1280 px y 360 px, contraste, foco por teclado, logo, fuentes locales, distribución de consulta e historial y estados de espera/error; registrar el resultado en `specs/003-identidad-visual-interfaz/quickstart.md` sin datos personales.
+- [X] T012 Ejecutar la suite completa con `python manage.py test` desde `manage.py`, usando `PYTHON_DOTENV_DISABLED=1` y valores sintéticos de prueba; confirmar que pasan las pruebas existentes y las de `consultas/tests/test_visual_identity.py`, sin contactar Auth0 ni Gemini.
+- [X] T013 Realizar como última tarea la revisión visual manual en computador y celular conforme a `specs/003-identidad-visual-interfaz/quickstart.md`: comprobar anchos de 1280 px y 360 px, contraste, foco por teclado, logo, fuentes locales, distribución de consulta e historial y estados de espera/error; registrar el resultado en `specs/003-identidad-visual-interfaz/quickstart.md` sin datos personales.
 
 **Checkpoint — Grupo 4**: cerrar la revisión solo después de completar la suite y la comprobación visual en ambos tamaños.
 
