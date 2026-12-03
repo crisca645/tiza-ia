@@ -76,21 +76,55 @@ Referencia: [GenerateContent REST](https://ai.google.dev/api/generate-content/ge
 
 ## Ejecutar y probar la aplicación
 
-Con el archivo `.env` configurado:
+Con `DJANGO_SECRET_KEY` configurada en `.env`, inicia la aplicación:
 
 ```powershell
 python manage.py migrate
-python manage.py test
 python manage.py runserver
 ```
 
-Abrir `http://127.0.0.1:8000/`. Escribir una consulta general, enviarla y verificar que aparece
-la respuesta. Enviar una pregunta de seguimiento y confirmar que continúa el contexto de la
-conversación. Abrir una sesión distinta y confirmar que no recibe ese contexto.
+Abrir `http://127.0.0.1:8000/`. La página presenta un formulario accesible y advierte que no se
+ingresen datos personales ni información sensible o confidencial. Al enviar una consulta,
+JavaScript llama al endpoint del mismo origen con la cookie de sesión y el token CSRF. Muestra
+el estado de procesamiento de inmediato y, si pasan 10 segundos, indica que sigue esperando.
+Tras una respuesta válida, muestra la consulta y la respuesta; las preguntas posteriores
+mantienen el contexto de esa conversación. Si ocurre un error, el texto permanece en el campo
+para poder reintentarlo. El identificador de conversación se conserva solo en memoria de la
+página; al recargar, comienza una conversación nueva.
 
-La interfaz consume `POST /api/consultas/` desde el mismo origen. El formato de solicitud,
-respuesta y errores está en [contracts/openapi.yaml](contracts/openapi.yaml). La suite automática
-usa un doble del servicio Gemini: no necesita API key ni realiza llamadas facturables.
+### Endpoint de la aplicación
+
+La interfaz consume `POST /api/consultas/` con `Content-Type: application/json`. Para iniciar
+una conversación, enviar:
+
+```json
+{
+  "consulta": "¿Qué principios generales orientan la convivencia escolar?"
+}
+```
+
+Para continuarla, incluir el `conversation_id` recibido:
+
+```json
+{
+  "conversation_id": "8f4bca7e-c9f6-4e31-b988-048634ac3012",
+  "consulta": "¿Cómo se comunican esos principios a las familias?"
+}
+```
+
+Una respuesta exitosa contiene `conversation_id` y `respuesta`. Los errores JSON usan los
+códigos HTTP 400 (solicitud o consulta vacía), 403 (CSRF), 404 (conversación inexistente,
+expirada o ajena a la sesión), 502 (fallo del proveedor o respuesta inutilizable) y 504
+(timeout). El formato completo está en [contracts/openapi.yaml](contracts/openapi.yaml).
+
+### Ejecutar las pruebas
+
+```powershell
+python manage.py test
+```
+
+Las pruebas usan `FakeAIService` y mocks HTTP; no llaman a Gemini ni requieren
+`GEMINI_API_KEY`. Django sí requiere `DJANGO_SECRET_KEY` para cargar la configuración.
 
 ## Escenarios de validación
 
