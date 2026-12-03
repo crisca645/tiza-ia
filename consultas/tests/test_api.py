@@ -3,16 +3,30 @@ import uuid
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
-from consultas.models import Conversation, Message
+from consultas.models import Conversation, ExternalIdentity, Message
 from consultas.tests.fakes import FakeAIService
 
 
 class PruebasAPIConsultas(TestCase):
     def setUp(self):
         self.cliente = Client()
+        usuario = get_user_model().objects.create_user(username="usuario-prueba")
+        usuario.set_unusable_password()
+        usuario.save(update_fields=["password"])
+        usuario.groups.add(Group.objects.get(name="usuario_suscriptor"))
+        ExternalIdentity.objects.create(
+            user=usuario,
+            issuer="https://auth0.test.local/",
+            subject="auth0|usuario-prueba",
+            name="Usuario de prueba",
+            institution="Institución sintética",
+        )
+        self.cliente.force_login(usuario)
         sesion = self.cliente.session
         sesion.save()
         self.clave_sesion = sesion.session_key

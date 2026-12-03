@@ -3,18 +3,34 @@ import uuid
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
-from django.http import JsonResponse
-from django.shortcuts import render
+from django.http import HttpResponseForbidden, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from consultas.models import Conversation, Message
+from consultas.models import Conversation, ExternalIdentity, Message
 from consultas.services.base import AIServiceError, AIServiceTimeoutError
 from consultas.services.gemini import GeminiService
 
 
 def pagina_consulta(request):
+    if not request.user.is_authenticated:
+        return redirect_to_login(
+            request.get_full_path(),
+            login_url=reverse("consultas:login"),
+        )
+    if not request.user.is_active:
+        return HttpResponseForbidden("La cuenta no tiene acceso activo.")
+    if not request.user.has_perm("consultas.use_consultas"):
+        return HttpResponseForbidden("No tienes permiso para usar las consultas.")
+    identidad = _identidad_del_usuario(request.user)
+    if identidad is None:
+        return HttpResponseForbidden("No se encontró el perfil de identidad.")
+    if not identidad.institution.strip():
+        return redirect("consultas:perfil")
     return render(request, "consultas/index.html")
 
 
@@ -37,8 +53,54 @@ def csrf_failure(request, reason=""):
     )
 
 
+def _identidad_del_usuario(usuario):
+    try:
+        return usuario.external_identity
+    except ExternalIdentity.DoesNotExist:
+        return None
+
+
+def _error_de_acceso_api(request):
+    if not request.user.is_authenticated:
+        return respuesta_error(
+            "autenticacion_requerida",
+            "Inicia sesión para usar las consultas.",
+            401,
+        )
+    if not request.user.is_active:
+        return respuesta_error(
+            "cuenta_inactiva",
+            "La cuenta no tiene acceso activo.",
+            403,
+        )
+    if not request.user.has_perm("consultas.use_consultas"):
+        return respuesta_error(
+            "permiso_denegado",
+            "No tienes permiso para usar las consultas.",
+            403,
+        )
+    identidad = _identidad_del_usuario(request.user)
+    if identidad is None:
+        return respuesta_error(
+            "identidad_no_disponible",
+            "No se encontró el perfil de identidad.",
+            403,
+        )
+    if not identidad.institution.strip():
+        return respuesta_error(
+            "perfil_incompleto",
+            "Completa tu institución antes de consultar.",
+            403,
+        )
+    return None
+
+
 @require_POST
 def api_consultas(request):
+    error_acceso = _error_de_acceso_api(request)
+    if error_acceso is not None:
+        return error_acceso
+
     try:
         datos = json.loads(request.body)
     except (UnicodeDecodeError, json.JSONDecodeError):

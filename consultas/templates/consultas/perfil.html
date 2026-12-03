@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Perfil de usuario</title>
+    <script defer src="{% static 'consultas/perfil.js' %}"></script>
+</head>
+<body>
+    <main>
+        <h1>Completa tu perfil</h1>
+        <p><a href="{% url 'consultas:inicio' %}">Volver a consultas</a></p>
+
+        <dl>
+            <dt>Nombre</dt>
+            <dd>{{ identidad.name }}</dd>
+        </dl>
+
+        <form id="formulario-perfil">
+            {% csrf_token %}
+            <label for="institution">Institución educativa</label>
+            <input
+                id="institution"
+                name="institution"
+                type="text"
+                maxlength="200"
+                value="{{ identidad.institution }}"
+                required
+            >
+            <button type="submit">Guardar perfil</button>
+        </form>
+        <p id="estado-perfil" role="status" aria-live="polite"></p>
+    </main>
+</body>
+</html>

@@ -10,6 +10,14 @@
 <body>
     <main>
         <h1>Consultas jurídicas educativas</h1>
+        <nav aria-label="Cuenta de usuario">
+            <a href="{% url 'consultas:perfil' %}">Mi perfil</a>
+            <a href="{% url 'consultas:login' %}">Iniciar sesión</a>
+            <form action="{% url 'consultas:logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit">Cerrar sesión</button>
+            </form>
+        </nav>
         <p id="aviso-privacidad">
             No ingreses datos personales ni información sensible o confidencial.
         </p>

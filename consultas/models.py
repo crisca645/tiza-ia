@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 
@@ -7,15 +8,49 @@ from django.db import models
 class Conversation(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     session_key = models.CharField(max_length=40)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="conversations",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     expires_at = models.DateTimeField()
 
     class Meta:
+        permissions = [
+            ("use_consultas", "Puede usar las consultas jurídicas"),
+            ("manage_accounts", "Puede gestionar las cuentas de usuario"),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=~models.Q(session_key=""),
                 name="conv_session_key_no_vacia",
+            ),
+        ]
+
+
+class ExternalIdentity(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="external_identity",
+    )
+    issuer = models.URLField(max_length=255)
+    subject = models.CharField(max_length=255)
+    name = models.CharField(max_length=200, blank=True)
+    institution = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["issuer", "subject"],
+                name="uniq_external_issuer_subject",
             ),
         ]
 
