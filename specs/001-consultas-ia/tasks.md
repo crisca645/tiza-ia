@@ -40,7 +40,7 @@ Cada tarea usa `- [ ] T### [P?] [US?] Descripción con rutas`.
 
 **Propósito**: Habilitar pruebas de API sin llamadas reales ni consumo de cuota.
 
-- [ ] T005 Crear `consultas/tests/fakes.py` con un doble sustituible del servicio de IA que permita configurar respuesta, error y timeout, y registrar las llamadas/contextos recibidos sin hacer solicitudes de red.
+- [X] T005 Crear `consultas/tests/fakes.py` con un doble sustituible del servicio de IA que permita configurar respuesta, error y timeout, y registrar las llamadas/contextos recibidos sin hacer solicitudes de red.
 
 **Checkpoint — Grupo 2**: Revisar el doble de prueba y su aislamiento de red; hacer commit manual antes de implementar la historia.
 
