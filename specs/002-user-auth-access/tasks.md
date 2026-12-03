@@ -99,7 +99,7 @@ revise el grupo.
 
 - [X] T021 Ejecutar la suite automatizada completa con Auth0 simulado, `PYTHON_DOTENV_DISABLED=1` y valores sintéticos en `consultas/tests/`; confirmar que las pruebas no contactan Auth0/Gemini ni imprimen o necesitan secretos reales.
 - [X] T022 Actualizar `specs/002-user-auth-access/quickstart.md` para que coincidan rutas, callback, roles, bootstrap, pruebas y límites de datos con la implementación; no agregar credenciales ni ejemplos de valores secretos.
-- [ ] T023 Validar manualmente el flujo completo con una cuenta real de Auth0 y el callback `http://127.0.0.1:8000/callback/`, siguiendo `specs/002-user-auth-access/quickstart.md`: alta, perfil, login, página protegida, logout y denegación posterior. No enviar consultas a Gemini durante esta validación ni mostrar/registrar credenciales, códigos o tokens; anotar únicamente el resultado sin datos personales en `specs/002-user-auth-access/quickstart.md`.
+- [X] T023 Validar manualmente el flujo completo con una cuenta real de Auth0 y el callback `http://127.0.0.1:8000/callback/`, siguiendo `specs/002-user-auth-access/quickstart.md`: alta, perfil, login, página protegida, logout y denegación posterior. No enviar consultas a Gemini durante esta validación ni mostrar/registrar credenciales, códigos o tokens; anotar únicamente el resultado sin datos personales en `specs/002-user-auth-access/quickstart.md`.
 
 **Checkpoint — Grupo 6**: revisar el resultado manual y la guía sin secretos; commit sugerido: `docs(auth): registrar validación local de Auth0`.
 
