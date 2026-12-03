@@ -1,0 +1,247 @@
+openapi: 3.1.0
+info:
+  title: Autenticación y acceso de Tiza.ia
+  version: 1.0.0
+  description: >
+    Contrato de autenticación Auth0 OIDC, perfil mínimo y protección de la API de consultas.
+    No se exponen tokens del proveedor ni datos de conversaciones a otros usuarios.
+servers:
+  - url: http://127.0.0.1:8000
+    description: Desarrollo local únicamente
+paths:
+  /login/:
+    get:
+      operationId: iniciarSesion
+      summary: Inicia el flujo OIDC con Auth0
+      responses:
+        "302":
+          description: Redirige al endpoint de autorización descubierto de Auth0.
+        "503":
+          description: Configuración OIDC incompleta o proveedor no disponible.
+  /callback/:
+    get:
+      operationId: callbackAuth0
+      summary: Completa el intercambio de código y establece una sesión Django
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Código de autorización de un solo uso, no se acepta sin state válido.
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Callback válido; redirige a consultas o a completar el perfil.
+        "400":
+          description: Respuesta cancelada, state ausente/inválido o callback malformado.
+        "401":
+          description: Token o identidad no válidos; no se crea una sesión.
+  /logout/:
+    post:
+      operationId: cerrarSesion
+      summary: Invalida la sesión local y solicita cierre de sesión en Auth0
+      description: Requiere CSRF. El retorno al sitio es fijo; no acepta una URL externa del cliente.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: X-CSRFToken
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Sesión Django invalidada; redirige al cierre Auth0 y retorna a la página inicial.
+        "403":
+          description: Sesión/validación CSRF inválida.
+  /cuenta/perfil/:
+    get:
+      operationId: verPerfil
+      summary: Presenta el formulario de perfil mínimo
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Página HTML para completar la institución educativa.
+        "302":
+          description: Usuario sin autenticar, redirigido al login.
+    post:
+      operationId: guardarPerfil
+      summary: Guarda la institución educativa de la cuenta autenticada
+      description: >
+        La operación está protegida por sesión y CSRF. Solo modifica el perfil del usuario actual.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: X-CSRFToken
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [institution]
+              properties:
+                institution:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+      responses:
+        "200":
+          description: Perfil guardado y cuenta habilitada para las consultas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+        "400":
+          description: Perfil vacío o JSON inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: No hay sesión autenticada.
+        "403":
+          description: Cuenta desactivada o CSRF inválido.
+  /:
+    get:
+      operationId: verConsultas
+      summary: Abre la página de consultas jurídicas existente
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Usuario activo con permiso y perfil completo.
+        "302":
+          description: No autenticado (redirige a login) o perfil incompleto.
+        "403":
+          description: Cuenta desactivada o permiso de consulta ausente.
+  /api/consultas/:
+    post:
+      operationId: enviarConsultaAutenticada
+      summary: Inicia o continúa una conversación propia
+      description: >
+        Mantiene el contrato JSON existente. Requiere cuenta activa y permiso
+        consultas.use_consultas; la conversación debe pertenecer al usuario actual, incluso si
+        quien solicita es administrador. La denegación ocurre antes de llamar a Gemini.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: X-CSRFToken
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [consulta]
+              properties:
+                consulta:
+                  type: string
+                  minLength: 1
+                conversation_id:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: Respuesta utilizable guardada bajo el usuario autenticado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [conversation_id, respuesta]
+                properties:
+                  conversation_id:
+                    type: string
+                    format: uuid
+                  respuesta:
+                    type: string
+                    minLength: 1
+        "400":
+          description: JSON o consulta inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: No autenticado; no se procesa la consulta.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: CSRF, cuenta activa o permiso inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Conversación inexistente, vencida, heredada sin propietario o ajena.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Servicio de IA fallido o respuesta no utilizable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: Timeout del servicio de IA.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /admin/:
+    get:
+      operationId: administrarCuentas
+      summary: Área administrativa Django para administrar cuentas y grupos
+      description: >
+        Interfaz HTML de operación protegida por is_staff, cuenta activa y permisos Django.
+        No muestra conversaciones. La edición impide asignar el grupo administrador al usuario
+        que realiza la solicitud.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Administrador autorizado.
+        "302":
+          description: Sin sesión; redirige al login.
+        "403":
+          description: No es staff o no tiene permiso de gestión.
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sessionid
+  schemas:
+    Error:
+      type: object
+      required: [error, mensaje]
+      properties:
+        error:
+          type: string
+        mensaje:
+          type: string
+          description: Mensaje seguro; no incluye tokens, secretos ni datos ajenos.
