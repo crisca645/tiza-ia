@@ -8,11 +8,39 @@ from django.contrib.auth.models import Group
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
-from consultas.models import Conversation, ExternalIdentity, Message
+from consultas.models import (
+    Conversation,
+    ExternalIdentity,
+    Message,
+    PaymentAttempt,
+    Plan,
+    Subscription,
+)
 from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAIService
 
 
+@override_settings(
+    SECRET_KEY="django-api-consultas-sintetico",
+    DEBUG=True,
+    ALLOWED_HOSTS=["testserver"],
+    AUTH0_DOMAIN="auth0-api-consultas.test",
+    AUTH0_CLIENT_ID="auth0-api-consultas-id",
+    AUTH0_CLIENT_SECRET="auth0-api-consultas-secret",
+    GEMINI_API_KEY="gemini-api-consultas-sintetica",
+    GEMINI_MODEL="gemini-api-consultas-prueba",
+    GEMINI_TIMEOUT_SECONDS=5,
+    CONVERSATION_TTL_MINUTES=20,
+    DJANGO_HTTPS_ENABLED=False,
+    PAYU_ENV="sandbox",
+    PAYU_MERCHANT_ID="998877",
+    PAYU_ACCOUNT_ID="778899",
+    PAYU_API_KEY="api-key-api-consultas",
+    PAYU_CONFIRMATION_SECRET="secreto-api-consultas",
+    PAYU_RESPONSE_URL="https://tiza-api.synthetic.test/retorno/",
+    PAYU_CONFIRMATION_URL="https://tiza-api.synthetic.test/confirmacion/",
+    PAYU_PRODUCTION_URL="",
+)
 class PruebasAPIConsultas(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
         super().setUp()
@@ -30,7 +58,29 @@ class PruebasAPIConsultas(CryptoTestSettingsMixin, TestCase):
             name="Usuario de prueba",
             institution="Institución sintética",
         )
+        self.agregar_suscripcion(self.usuario, "referencia-api-consultas")
         self.cliente.force_login(self.usuario)
+
+    def agregar_suscripcion(self, usuario, referencia):
+        plan = Plan.objects.get(slug="basico")
+        ahora = timezone.now()
+        intento = PaymentAttempt.objects.create(
+            user=usuario,
+            plan=plan,
+            reference_sale=referencia,
+            expected_amount=plan.price,
+            currency=plan.currency,
+            status=PaymentAttempt.Status.APPROVED,
+            environment=PaymentAttempt.Environment.SANDBOX,
+        )
+        Subscription.objects.create(
+            user=usuario,
+            plan=plan,
+            payment_attempt=intento,
+            starts_at=ahora - timedelta(days=1),
+            ends_at=ahora + timedelta(days=29),
+            status=Subscription.Status.ACTIVE,
+        )
 
     def enviar(self, datos, cliente=None):
         return (cliente or self.cliente).post(
@@ -118,6 +168,7 @@ class PruebasAPIConsultas(CryptoTestSettingsMixin, TestCase):
         otro_usuario = get_user_model().objects.create_user(
             username="otro-propietario"
         )
+        self.agregar_suscripcion(otro_usuario, "referencia-api-otro")
         conversacion = self.crear_conversacion(otro_usuario)
         servicio = FakeAIService()
 

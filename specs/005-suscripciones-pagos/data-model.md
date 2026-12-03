@@ -13,7 +13,7 @@ Representa un nivel comercial disponible.
 | `period_months` | Entero positivo | `1`; renovación automática fuera del alcance. |
 | `is_active` | Booleano | Solo planes activos pueden iniciar nuevos pagos. |
 
-El tratamiento de IVA y la correspondencia entre el precio mostrado y el total enviado a PayU están pendientes de confirmación comercial; véase [research.md](research.md). No se fijan campos tributarios por inferencia.
+La implementación sigue el supuesto del usuario de que el precio mostrado es final con impuestos incluidos y envía `tax=0` y `taxReturnBase=0` en sandbox. Este supuesto no ha sido confirmado con el comercio; véase [research.md](research.md) y valídese antes de producción.
 
 ## Intento de pago
 

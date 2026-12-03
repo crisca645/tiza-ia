@@ -1,0 +1,40 @@
+{% extends "consultas/base.html" %}
+
+{% block title %}Planes de suscripción | Tiza.ia{% endblock %}
+
+{% block content %}
+    {% if campos %}
+        <section class="panel-planes tarjeta">
+            <h1>Continúa con el pago</h1>
+            <p>Vas a continuar con el plan {{ plan.name }} en el checkout hospedado de PayU.</p>
+            <form action="{{ checkout_url }}" method="post">
+                {% for nombre, valor in campos.items %}
+                    <input type="hidden" name="{{ nombre }}" value="{{ valor }}">
+                {% endfor %}
+                <button type="submit">Continuar a PayU</button>
+            </form>
+        </section>
+    {% else %}
+        <section class="panel-planes tarjeta">
+            <h1>Elige tu plan</h1>
+            <p>Los planes se cobran mensualmente en pesos colombianos.</p>
+            <div class="lista-planes">
+                {% for elemento in planes %}
+                    <article class="tarjeta-plan">
+                        <h2>{{ elemento.plan.name }}</h2>
+                        <p class="precio-plan">{{ elemento.precio_visible }}</p>
+                        <form
+                            action="{% url 'consultas:iniciar_pago' elemento.plan.slug %}"
+                            method="post"
+                        >
+                            {% csrf_token %}
+                            <button type="submit">Elegir {{ elemento.plan.name }}</button>
+                        </form>
+                    </article>
+                {% empty %}
+                    <p>No hay planes disponibles en este momento.</p>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

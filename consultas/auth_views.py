@@ -68,10 +68,12 @@ def _identidad_verificada(token):
         raise Auth0AuthenticationError("La identidad recibida no es válida.")
 
     name = informacion.get("name")
+    email = informacion.get("email")
     return {
         "issuer": issuer,
         "subject": subject,
         "name": name.strip()[:200] if isinstance(name, str) else "",
+        "email": email.strip()[:320] if isinstance(email, str) else "",
     }
 
 
@@ -82,6 +84,9 @@ def _obtener_o_crear_identidad(claims):
         .first()
     )
     if identidad is not None:
+        if claims["email"] and identidad.email != claims["email"]:
+            identidad.email = claims["email"]
+            identidad.save(update_fields=["email", "updated_at"])
         return identidad
 
     User = get_user_model()
@@ -97,6 +102,7 @@ def _obtener_o_crear_identidad(claims):
             issuer=claims["issuer"],
             subject=claims["subject"],
             name=claims["name"],
+            email=claims["email"],
         )
         suscriptores = Group.objects.get(name="usuario_suscriptor")
         usuario.groups.add(suscriptores)
@@ -168,7 +174,10 @@ def callback_auth0(request: HttpRequest):
             status=503,
         )
 
-    identidad = _obtener_o_crear_identidad(claims)
+    try:
+        identidad = _obtener_o_crear_identidad(claims)
+    except (EncryptionConfigurationError, EncryptedValueError):
+        return _error_proteccion_no_disponible()
     usuario = identidad.user
     if not usuario.is_active:
         logger.warning("auth_callback_failed code=inactive_account")

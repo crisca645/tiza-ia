@@ -1,12 +1,19 @@
 from pathlib import Path
+from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Group
 from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
 
-from consultas.models import ExternalIdentity
+from consultas.models import (
+    ExternalIdentity,
+    PaymentAttempt,
+    Plan,
+    Subscription,
+)
 from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
@@ -57,6 +64,27 @@ class PruebasRecursosDeIdentidadVisual(SimpleTestCase):
                 )
 
 
+@override_settings(
+    SECRET_KEY="django-identidad-visual-sintetico",
+    DEBUG=True,
+    ALLOWED_HOSTS=["testserver"],
+    AUTH0_DOMAIN="auth0-identidad-visual.test",
+    AUTH0_CLIENT_ID="auth0-identidad-visual-id",
+    AUTH0_CLIENT_SECRET="auth0-identidad-visual-secret",
+    GEMINI_API_KEY="gemini-identidad-visual-sintetica",
+    GEMINI_MODEL="gemini-identidad-visual-prueba",
+    GEMINI_TIMEOUT_SECONDS=5,
+    CONVERSATION_TTL_MINUTES=20,
+    DJANGO_HTTPS_ENABLED=False,
+    PAYU_ENV="sandbox",
+    PAYU_MERCHANT_ID="776644",
+    PAYU_ACCOUNT_ID="446677",
+    PAYU_API_KEY="api-key-identidad-visual",
+    PAYU_CONFIRMATION_SECRET="secreto-identidad-visual",
+    PAYU_RESPONSE_URL="https://tiza-identidad.synthetic.test/retorno/",
+    PAYU_CONFIRMATION_URL="https://tiza-identidad.synthetic.test/confirmacion/",
+    PAYU_PRODUCTION_URL="",
+)
 class PruebasPlantillaBase(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
         super().setUp()
@@ -70,6 +98,25 @@ class PruebasPlantillaBase(CryptoTestSettingsMixin, TestCase):
             subject="sub-identidad-visual",
             name="Usuario de prueba",
             institution="Institución de prueba",
+        )
+        plan = Plan.objects.get(slug="basico")
+        ahora = timezone.now()
+        intento = PaymentAttempt.objects.create(
+            user=usuario,
+            plan=plan,
+            reference_sale="referencia-identidad-visual",
+            expected_amount=plan.price,
+            currency=plan.currency,
+            status=PaymentAttempt.Status.APPROVED,
+            environment=PaymentAttempt.Environment.SANDBOX,
+        )
+        Subscription.objects.create(
+            user=usuario,
+            plan=plan,
+            payment_attempt=intento,
+            starts_at=ahora - timedelta(days=1),
+            ends_at=ahora + timedelta(days=29),
+            status=Subscription.Status.ACTIVE,
         )
         self.client.force_login(usuario)
 

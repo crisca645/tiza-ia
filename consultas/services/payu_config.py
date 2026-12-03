@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -10,15 +11,26 @@ class ConfiguracionPayU:
     merchant_id: str
     account_id: str
     api_key: str = field(repr=False)
-    confirmation_hmac_key: str = field(repr=False)
+    confirmation_secret: str = field(repr=False)
     response_url: str
     confirmation_url: str
+    production_url: str
 
 
 def obtener_configuracion_payu(operacion: str) -> ConfiguracionPayU:
-    ambiente = settings.PAYU_ENVIRONMENT
+    ambiente = settings.PAYU_ENV
     if ambiente not in {"sandbox", "production"}:
-        raise ImproperlyConfigured("PAYU_ENVIRONMENT debe ser sandbox o production.")
+        raise ImproperlyConfigured("PAYU_ENV debe ser sandbox o production.")
+
+    url_produccion = urlparse(settings.PAYU_PRODUCTION_URL)
+    if ambiente == "production" and (
+        not settings.PAYU_PRODUCTION_URL
+        or url_produccion.scheme != "https"
+        or not url_produccion.netloc
+    ):
+        raise ImproperlyConfigured(
+            "PAYU_PRODUCTION_URL debe ser una URL HTTPS explícita y verificada."
+        )
 
     requisitos = {
         "checkout": (
@@ -30,7 +42,7 @@ def obtener_configuracion_payu(operacion: str) -> ConfiguracionPayU:
         ),
         "confirmacion": (
             "PAYU_MERCHANT_ID",
-            "PAYU_CONFIRMATION_HMAC_KEY",
+            "PAYU_API_KEY",
         ),
     }
     if operacion not in requisitos:
@@ -49,7 +61,11 @@ def obtener_configuracion_payu(operacion: str) -> ConfiguracionPayU:
         merchant_id=settings.PAYU_MERCHANT_ID,
         account_id=settings.PAYU_ACCOUNT_ID,
         api_key=settings.PAYU_API_KEY,
-        confirmation_hmac_key=settings.PAYU_CONFIRMATION_HMAC_KEY,
+        confirmation_secret=(
+            settings.PAYU_CONFIRMATION_SECRET.strip()
+            or settings.PAYU_API_KEY.strip()
+        ),
         response_url=settings.PAYU_RESPONSE_URL,
         confirmation_url=settings.PAYU_CONFIRMATION_URL,
+        production_url=settings.PAYU_PRODUCTION_URL,
     )

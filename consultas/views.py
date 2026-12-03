@@ -12,7 +12,12 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from consultas.models import Conversation, ExternalIdentity, Message
+from consultas.models import (
+    Conversation,
+    ExternalIdentity,
+    Message,
+    Subscription,
+)
 from consultas.services.base import AIServiceError, AIServiceTimeoutError
 from consultas.services.encryption import (
     EncryptedValueError,
@@ -22,6 +27,16 @@ from consultas.services.encryption import (
 from consultas.services.gemini import GeminiService
 
 logger = logging.getLogger(__name__)
+
+
+def _tiene_suscripcion_vigente(usuario):
+    ahora = timezone.now()
+    return Subscription.objects.filter(
+        user=usuario,
+        status=Subscription.Status.ACTIVE,
+        starts_at__lte=ahora,
+        ends_at__gt=ahora,
+    ).exists()
 
 
 def _error_proteccion_no_disponible():
@@ -43,6 +58,10 @@ def pagina_consulta(request):
         return HttpResponseForbidden("La cuenta no tiene acceso activo.")
     if not request.user.has_perm("consultas.use_consultas"):
         return HttpResponseForbidden("No tienes permiso para usar las consultas.")
+    if not _tiene_suscripcion_vigente(request.user):
+        return HttpResponseForbidden(
+            "Necesitas una suscripción activa para usar las consultas."
+        )
     try:
         identidad = _identidad_del_usuario(request.user)
         institucion = identidad.institution if identidad is not None else ""
@@ -98,6 +117,12 @@ def _error_de_acceso_api(request):
         return respuesta_error(
             "permiso_denegado",
             "No tienes permiso para usar las consultas.",
+            403,
+        )
+    if not _tiene_suscripcion_vigente(request.user):
+        return respuesta_error(
+            "suscripcion_requerida",
+            "Necesitas una suscripción activa para usar las consultas.",
             403,
         )
     try:

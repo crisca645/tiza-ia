@@ -1,5 +1,6 @@
 import json
 import uuid
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -7,7 +8,13 @@ from django.contrib.auth.models import Group
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
-from consultas.models import Conversation, ExternalIdentity
+from consultas.models import (
+    Conversation,
+    ExternalIdentity,
+    PaymentAttempt,
+    Plan,
+    Subscription,
+)
 from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAIService
 
@@ -25,6 +32,15 @@ from consultas.tests.fakes import FakeAIService
     GEMINI_MODEL="gemini-propiedad-prueba",
     GEMINI_TIMEOUT_SECONDS=5,
     CONVERSATION_TTL_MINUTES=60,
+    DJANGO_HTTPS_ENABLED=False,
+    PAYU_ENV="sandbox",
+    PAYU_MERCHANT_ID="776655",
+    PAYU_ACCOUNT_ID="556677",
+    PAYU_API_KEY="api-key-propiedad-sintetica",
+    PAYU_CONFIRMATION_SECRET="secreto-propiedad-sintetico",
+    PAYU_RESPONSE_URL="https://tiza-propiedad.synthetic.test/retorno/",
+    PAYU_CONFIRMATION_URL="https://tiza-propiedad.synthetic.test/confirmacion/",
+    PAYU_PRODUCTION_URL="",
 )
 class PruebasPropiedadDeConversaciones(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
@@ -57,6 +73,25 @@ class PruebasPropiedadDeConversaciones(CryptoTestSettingsMixin, TestCase):
             subject=f"auth0|{nombre}",
             name="Usuario sintético",
             institution="La misma institución",
+        )
+        plan = Plan.objects.get(slug="basico")
+        ahora = timezone.now()
+        intento = PaymentAttempt.objects.create(
+            user=usuario,
+            plan=plan,
+            reference_sale=f"referencia-propiedad-{nombre}",
+            expected_amount=plan.price,
+            currency=plan.currency,
+            status=PaymentAttempt.Status.APPROVED,
+            environment=PaymentAttempt.Environment.SANDBOX,
+        )
+        Subscription.objects.create(
+            user=usuario,
+            plan=plan,
+            payment_attempt=intento,
+            starts_at=ahora - timedelta(days=1),
+            ends_at=ahora + timedelta(days=29),
+            status=Subscription.Status.ACTIVE,
         )
         cliente = Client()
         cliente.force_login(usuario)

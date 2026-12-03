@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
@@ -114,10 +115,27 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "30"))
 CONVERSATION_TTL_MINUTES = int(os.getenv("CONVERSATION_TTL_MINUTES", "60"))
 
-PAYU_ENVIRONMENT = os.getenv("PAYU_ENVIRONMENT", "sandbox").strip().lower()
+PAYU_ENV = os.getenv("PAYU_ENV", "sandbox").strip().lower()
 PAYU_MERCHANT_ID = os.getenv("PAYU_MERCHANT_ID", "").strip()
 PAYU_ACCOUNT_ID = os.getenv("PAYU_ACCOUNT_ID", "").strip()
 PAYU_API_KEY = os.getenv("PAYU_API_KEY", "").strip()
-PAYU_CONFIRMATION_HMAC_KEY = os.getenv("PAYU_CONFIRMATION_HMAC_KEY", "").strip()
+PAYU_CONFIRMATION_SECRET = (
+    os.getenv("PAYU_CONFIRMATION_SECRET", "").strip() or PAYU_API_KEY
+)
 PAYU_RESPONSE_URL = os.getenv("PAYU_RESPONSE_URL", "").strip()
 PAYU_CONFIRMATION_URL = os.getenv("PAYU_CONFIRMATION_URL", "").strip()
+PAYU_PRODUCTION_URL = os.getenv("PAYU_PRODUCTION_URL", "").strip()
+
+if PAYU_ENV not in {"sandbox", "production"}:
+    raise ImproperlyConfigured("PAYU_ENV debe ser sandbox o production.")
+
+if PAYU_ENV == "production":
+    url_produccion = urlparse(PAYU_PRODUCTION_URL)
+    if (
+        not PAYU_PRODUCTION_URL
+        or url_produccion.scheme != "https"
+        or not url_produccion.netloc
+    ):
+        raise ImproperlyConfigured(
+            "PAYU_PRODUCTION_URL debe ser una URL HTTPS explícita y verificada."
+        )

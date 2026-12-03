@@ -1,0 +1,13 @@
+{% extends "consultas/base.html" %}
+
+{% block title %}Resultado del pago | Tiza.ia{% endblock %}
+
+{% block content %}
+    <section class="resultado-pago tarjeta">
+        <h1>Resultado del pago</h1>
+        <p class="estado-pago">{{ estado }}</p>
+        <p>{{ mensaje }}</p>
+        <p>Plan: {{ intento.plan.name }}</p>
+        <a href="{% url 'consultas:planes' %}">Ver planes</a>
+    </section>
+{% endblock %}

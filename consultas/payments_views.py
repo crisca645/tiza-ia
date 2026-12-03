@@ -1,0 +1,185 @@
+import logging
+import uuid
+from decimal import Decimal
+from urllib.parse import urlencode
+
+from django.core.exceptions import ImproperlyConfigured
+from django.http import HttpRequest, HttpResponse, HttpResponseNotFound
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
+
+from consultas.models import ExternalIdentity, PaymentAttempt, Plan
+from consultas.services.encryption import (
+    EncryptedValueError,
+    EncryptionConfigurationError,
+)
+from consultas.services.payu import (
+    construir_formulario_checkout,
+    procesar_confirmacion_payu,
+)
+from consultas.services.payu_config import obtener_configuracion_payu
+
+logger = logging.getLogger(__name__)
+
+
+def _redireccion_login(request: HttpRequest) -> HttpResponse:
+    destino = (
+        f"{reverse('consultas:login')}?"
+        f"{urlencode({'next': request.get_full_path()})}"
+    )
+    return redirect(destino)
+
+
+def _precio_visible(precio: Decimal) -> str:
+    importe = format(precio.quantize(Decimal("1")), ",").replace(",", ".")
+    return f"${importe} COP/mes"
+
+
+@require_GET
+def catalogo_planes(request: HttpRequest) -> HttpResponse:
+    if not request.user.is_authenticated:
+        return _redireccion_login(request)
+
+    planes = [
+        {"plan": plan, "precio_visible": _precio_visible(plan.price)}
+        for plan in Plan.objects.filter(is_active=True)
+    ]
+    return render(request, "consultas/planes.html", {"planes": planes})
+
+
+@require_POST
+def iniciar_pago(request: HttpRequest, plan_slug: str) -> HttpResponse:
+    if not request.user.is_authenticated:
+        return _redireccion_login(request)
+    if not request.user.is_active:
+        return HttpResponse("La cuenta no tiene acceso activo.", status=403)
+
+    plan = get_object_or_404(Plan, slug=plan_slug, is_active=True)
+    try:
+        identidad = request.user.external_identity
+        nombre = identidad.name.strip()
+        correo = identidad.email.strip()
+    except ExternalIdentity.DoesNotExist:
+        return HttpResponse("Completa tu perfil antes de iniciar el pago.", status=400)
+    except (EncryptionConfigurationError, EncryptedValueError):
+        logger.warning("payment_checkout_failed code=protection_unavailable")
+        return HttpResponse(
+            "No se puede procesar la información protegida en este momento.",
+            status=503,
+        )
+
+    if not nombre or not correo:
+        return HttpResponse("Completa tu perfil antes de iniciar el pago.", status=400)
+
+    try:
+        configuracion = obtener_configuracion_payu("checkout")
+    except ImproperlyConfigured:
+        logger.warning("payment_checkout_failed code=configuration")
+        return HttpResponse(
+            "Los pagos no están configurados. Inténtalo más tarde.",
+            status=503,
+        )
+
+    intento = PaymentAttempt.objects.create(
+        user=request.user,
+        plan=plan,
+        reference_sale=f"TIZA-{uuid.uuid4().hex}",
+        expected_amount=plan.price,
+        currency=plan.currency,
+        environment=configuracion.environment,
+    )
+    destino, campos = construir_formulario_checkout(
+        intento,
+        nombre,
+        correo,
+        configuracion=configuracion,
+    )
+    return render(
+        request,
+        "consultas/planes.html",
+        {
+            "checkout_url": destino,
+            "campos": campos,
+            "plan": plan,
+        },
+    )
+
+
+@require_GET
+def retorno_pago(request: HttpRequest) -> HttpResponse:
+    if not request.user.is_authenticated:
+        return _redireccion_login(request)
+
+    referencia = request.GET.get("referenceCode", "")
+    intento = (
+        PaymentAttempt.objects.filter(
+            reference_sale=referencia,
+            user=request.user,
+        )
+        .select_related("plan")
+        .first()
+    )
+    if intento is None:
+        return HttpResponseNotFound("No se encontró el resultado del pago.")
+
+    if intento.status == PaymentAttempt.Status.PENDING:
+        estado = "Pendiente de confirmación"
+    else:
+        estado = intento.get_status_display()
+
+    if request.GET.get("lapResponseCode") == "ABANDONED_TRANSACTION":
+        mensaje = (
+            "El proceso de pago fue cancelado o abandonado en el navegador. "
+            "El estado solo cambiará cuando llegue una confirmación verificada."
+        )
+    elif intento.status == PaymentAttempt.Status.PENDING:
+        mensaje = "Esperamos la confirmación segura de PayU."
+    else:
+        mensaje = "Este resultado corresponde al estado confirmado y guardado."
+
+    return render(
+        request,
+        "consultas/resultado_pago.html",
+        {
+            "intento": intento,
+            "estado": estado,
+            "mensaje": mensaje,
+        },
+    )
+
+
+@csrf_exempt
+@require_POST
+def confirmacion_payu(request: HttpRequest) -> HttpResponse:
+    if request.content_type != "application/x-www-form-urlencoded":
+        logger.warning("payment_confirmation_rejected code=content_type")
+        return HttpResponse("Confirmación no válida.", status=400)
+
+    campos = (
+        "merchant_id",
+        "reference_sale",
+        "value",
+        "currency",
+        "state_pol",
+        "sign",
+        "transaction_id",
+        "reference_pol",
+    )
+    if any(len(request.POST.getlist(campo)) > 1 for campo in campos):
+        logger.warning("payment_confirmation_rejected code=duplicate_field")
+        return HttpResponse("Confirmación no válida.", status=400)
+
+    datos = {campo: request.POST.get(campo, "") for campo in campos}
+    try:
+        resultado = procesar_confirmacion_payu(datos)
+    except ImproperlyConfigured:
+        logger.warning("payment_confirmation_rejected code=configuration")
+        return HttpResponse("Confirmación no válida.", status=503)
+    except ValueError:
+        logger.warning("payment_confirmation_rejected code=invalid")
+        return HttpResponse("Confirmación no válida.", status=400)
+
+    logger.info("payment_confirmation_processed code=%s", resultado)
+    return HttpResponse("OK", content_type="text/plain", status=200)

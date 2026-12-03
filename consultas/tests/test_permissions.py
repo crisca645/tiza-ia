@@ -1,11 +1,18 @@
 import json
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import Client, TestCase, override_settings
+from django.utils import timezone
 
-from consultas.models import ExternalIdentity
+from consultas.models import (
+    ExternalIdentity,
+    PaymentAttempt,
+    Plan,
+    Subscription,
+)
 from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAIService
 
@@ -23,6 +30,15 @@ from consultas.tests.fakes import FakeAIService
     GEMINI_MODEL="gemini-permisos-prueba",
     GEMINI_TIMEOUT_SECONDS=5,
     CONVERSATION_TTL_MINUTES=60,
+    DJANGO_HTTPS_ENABLED=False,
+    PAYU_ENV="sandbox",
+    PAYU_MERCHANT_ID="998866",
+    PAYU_ACCOUNT_ID="668899",
+    PAYU_API_KEY="api-key-permisos-sintetica",
+    PAYU_CONFIRMATION_SECRET="secreto-permisos-sintetico",
+    PAYU_RESPONSE_URL="https://tiza-permisos.synthetic.test/retorno/",
+    PAYU_CONFIRMATION_URL="https://tiza-permisos.synthetic.test/confirmacion/",
+    PAYU_PRODUCTION_URL="",
 )
 class PruebasPermisosPorRol(CryptoTestSettingsMixin, TestCase):
     def crear_usuario(self, nombre, rol=None, activo=True, es_staff=False):
@@ -42,6 +58,26 @@ class PruebasPermisosPorRol(CryptoTestSettingsMixin, TestCase):
             name="Usuario sintético",
             institution="Institución de prueba",
         )
+        if rol in {"usuario_suscriptor", "administrador"}:
+            plan = Plan.objects.get(slug="basico")
+            ahora = timezone.now()
+            intento = PaymentAttempt.objects.create(
+                user=usuario,
+                plan=plan,
+                reference_sale=f"referencia-permisos-{nombre}",
+                expected_amount=plan.price,
+                currency=plan.currency,
+                status=PaymentAttempt.Status.APPROVED,
+                environment=PaymentAttempt.Environment.SANDBOX,
+            )
+            Subscription.objects.create(
+                user=usuario,
+                plan=plan,
+                payment_attempt=intento,
+                starts_at=ahora - timedelta(days=1),
+                ends_at=ahora + timedelta(days=29),
+                status=Subscription.Status.ACTIVE,
+            )
         cliente = Client()
         cliente.force_login(usuario)
         return usuario, cliente

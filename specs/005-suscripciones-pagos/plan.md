@@ -8,7 +8,7 @@
 
 Integrar PayU WebCheckout para Colombia, inicialmente en sandbox, desde la aplicación Django existente. El servidor seleccionará el precio del catálogo, creará un intento de pago y generará los datos firmados para dirigir al usuario al checkout hospedado por PayU, sin recibir ni guardar datos de tarjetas. El retorno del navegador será exclusivamente informativo. Una confirmación independiente del proveedor deberá validar firma, comercio, referencia, monto y moneda antes de cambiar el estado del pago o conceder un periodo. Los montos se procesarán con `Decimal`; las confirmaciones y los periodos tendrán restricciones de idempotencia. El acceso a las consultas requerirá además una suscripción vigente.
 
-La documentación oficial consultada establece el formato general de WebCheckout y de sus notificaciones, pero contiene diferencias sobre impuestos y parámetros de sandbox y no define inequívocamente un estado final de cancelación. Esos puntos se registran como pendientes de verificación en [research.md](research.md); no se completarán mediante suposiciones.
+La documentación oficial consultada establece el formato general de WebCheckout y de sus notificaciones, pero contiene diferencias sobre impuestos y parámetros de sandbox y no define inequívocamente un estado final de cancelación. La implementación sandbox sigue los supuestos explícitos del usuario, documentados como pendientes de verificar antes de producción en [research.md](research.md).
 
 ## Contexto técnico
 
@@ -33,7 +33,7 @@ La documentación oficial consultada establece el formato general de WebCheckout
 - No usar punto flotante para importes, firmas, comparación de pagos ni periodos monetarios.
 - No modificar el estado de pago o suscripción desde el retorno `GET` del navegador.
 - Aislar el acceso por usuario; el endpoint externo de confirmación no depende de una sesión del navegador y solo acepta datos cuya firma se verifique.
-- Variables nuevas previstas: `PAYU_MERCHANT_ID`, `PAYU_ACCOUNT_ID`, `PAYU_API_KEY`, `PAYU_CONFIRMATION_HMAC_KEY`, `PAYU_ENVIRONMENT`, `PAYU_RESPONSE_URL` y `PAYU_CONFIRMATION_URL`. Las credenciales y URL de callback pública estarán vacías en `.env.example`; `PAYU_ENVIRONMENT` tendrá `sandbox` como valor seguro inicial. La clave HMAC de confirmación queda pendiente de aclarar con PayU; no se asumirá que es igual a la API Key.
+- Variables nuevas previstas: `PAYU_MERCHANT_ID`, `PAYU_ACCOUNT_ID`, `PAYU_API_KEY`, `PAYU_CONFIRMATION_SECRET`, `PAYU_ENV`, `PAYU_PRODUCTION_URL`, `PAYU_RESPONSE_URL` y `PAYU_CONFIRMATION_URL`. Las credenciales y URLs estarán vacías en `.env.example`, excepto `PAYU_ENV=sandbox`. El secreto HMAC entrante usa `PAYU_CONFIRMATION_SECRET` o `PAYU_API_KEY` como fallback, conforme al supuesto del usuario; validar con PayU antes de producción. Si `PAYU_ENV=production`, `PAYU_PRODUCTION_URL` debe estar definida explícitamente como HTTPS válida o Django no arranca.
 - Pendiente de confirmar con PayU y el responsable comercial: secreto HMAC de confirmación, cancelación final verificable, datos obligatorios del comprador, tratamiento tributario de los precios publicados, indicador `test` y discrepancia de la URL de producción. Ver [research.md](research.md).
 
 **Alcance**: Dos planes mensuales, referencias únicas, intentos y notificaciones PayU, suscripción por cuenta, controles de acceso, páginas de planes/resultado, variables de entorno, migraciones y pruebas. Sin renovación automática, reembolsos, contabilidad ni capacidades RAG.

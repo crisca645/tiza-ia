@@ -1,13 +1,41 @@
 from pathlib import Path
+from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.utils import timezone
 
-from consultas.models import ExternalIdentity
+from consultas.models import (
+    ExternalIdentity,
+    PaymentAttempt,
+    Plan,
+    Subscription,
+)
 from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 
+@override_settings(
+    SECRET_KEY="django-pagina-consulta-sintetico",
+    DEBUG=True,
+    ALLOWED_HOSTS=["testserver"],
+    AUTH0_DOMAIN="auth0-pagina-consulta.test",
+    AUTH0_CLIENT_ID="auth0-pagina-consulta-id",
+    AUTH0_CLIENT_SECRET="auth0-pagina-consulta-secret",
+    GEMINI_API_KEY="gemini-pagina-consulta-sintetica",
+    GEMINI_MODEL="gemini-pagina-consulta-prueba",
+    GEMINI_TIMEOUT_SECONDS=5,
+    CONVERSATION_TTL_MINUTES=20,
+    DJANGO_HTTPS_ENABLED=False,
+    PAYU_ENV="sandbox",
+    PAYU_MERCHANT_ID="887766",
+    PAYU_ACCOUNT_ID="667788",
+    PAYU_API_KEY="api-key-pagina-consulta",
+    PAYU_CONFIRMATION_SECRET="secreto-pagina-consulta",
+    PAYU_RESPONSE_URL="https://tiza-pagina.synthetic.test/retorno/",
+    PAYU_CONFIRMATION_URL="https://tiza-pagina.synthetic.test/confirmacion/",
+    PAYU_PRODUCTION_URL="",
+)
 class PruebasPaginaConsulta(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
         super().setUp()
@@ -21,6 +49,25 @@ class PruebasPaginaConsulta(CryptoTestSettingsMixin, TestCase):
             subject="auth0|usuario-pagina",
             name="Usuario de página",
             institution="Institución sintética",
+        )
+        plan = Plan.objects.get(slug="basico")
+        ahora = timezone.now()
+        intento = PaymentAttempt.objects.create(
+            user=usuario,
+            plan=plan,
+            reference_sale="referencia-pagina-consulta",
+            expected_amount=plan.price,
+            currency=plan.currency,
+            status=PaymentAttempt.Status.APPROVED,
+            environment=PaymentAttempt.Environment.SANDBOX,
+        )
+        Subscription.objects.create(
+            user=usuario,
+            plan=plan,
+            payment_attempt=intento,
+            starts_at=ahora - timedelta(days=1),
+            ends_at=ahora + timedelta(days=29),
+            status=Subscription.Status.ACTIVE,
         )
         self.client.force_login(usuario)
 

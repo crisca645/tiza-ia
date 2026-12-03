@@ -23,6 +23,7 @@
         <nav class="navegacion" aria-label="Navegación principal">
             <a href="{% url 'consultas:inicio' %}">Consultas</a>
             {% if user.is_authenticated %}
+                <a href="{% url 'consultas:planes' %}">Planes</a>
                 <a href="{% url 'consultas:perfil' %}">Mi perfil</a>
                 <form action="{% url 'consultas:logout' %}" method="post">
                     {% csrf_token %}

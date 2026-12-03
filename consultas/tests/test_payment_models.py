@@ -28,13 +28,14 @@ from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
     GEMINI_TIMEOUT_SECONDS=6,
     CONVERSATION_TTL_MINUTES=25,
     DJANGO_HTTPS_ENABLED=False,
-    PAYU_ENVIRONMENT="sandbox",
+    PAYU_ENV="sandbox",
     PAYU_MERCHANT_ID="999888777666",
     PAYU_ACCOUNT_ID="666777",
     PAYU_API_KEY="api-modelos-sintetica",
-    PAYU_CONFIRMATION_HMAC_KEY="hmac-modelos-sintetica",
+    PAYU_CONFIRMATION_SECRET="hmac-modelos-sintetico",
     PAYU_RESPONSE_URL="https://tiza-modelos.test/retorno/",
     PAYU_CONFIRMATION_URL="https://tiza-modelos.test/confirmacion/",
+    PAYU_PRODUCTION_URL="",
 )
 class PruebasModelosPago(CryptoTestSettingsMixin, TestCase):
     def setUp(self):

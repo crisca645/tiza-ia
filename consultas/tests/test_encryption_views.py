@@ -1,16 +1,45 @@
 import json
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.db import connection
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
-from consultas.models import ExternalIdentity, Message
+from consultas.models import (
+    ExternalIdentity,
+    Message,
+    PaymentAttempt,
+    Plan,
+    Subscription,
+)
 from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAIService
 
 
+@override_settings(
+    SECRET_KEY="django-vistas-proteccion-sintetico",
+    DEBUG=True,
+    ALLOWED_HOSTS=["testserver"],
+    AUTH0_DOMAIN="auth0-vistas-proteccion.test",
+    AUTH0_CLIENT_ID="auth0-vistas-proteccion-id",
+    AUTH0_CLIENT_SECRET="auth0-vistas-proteccion-secret",
+    GEMINI_API_KEY="gemini-vistas-proteccion-sintetica",
+    GEMINI_MODEL="gemini-vistas-proteccion-prueba",
+    GEMINI_TIMEOUT_SECONDS=5,
+    CONVERSATION_TTL_MINUTES=20,
+    DJANGO_HTTPS_ENABLED=False,
+    PAYU_ENV="sandbox",
+    PAYU_MERCHANT_ID="776633",
+    PAYU_ACCOUNT_ID="336677",
+    PAYU_API_KEY="api-key-vistas-proteccion",
+    PAYU_CONFIRMATION_SECRET="secreto-vistas-proteccion",
+    PAYU_RESPONSE_URL="https://tiza-proteccion.synthetic.test/retorno/",
+    PAYU_CONFIRMATION_URL="https://tiza-proteccion.synthetic.test/confirmacion/",
+    PAYU_PRODUCTION_URL="",
+)
 class PruebasVistasProteccion(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
         super().setUp()
@@ -24,6 +53,25 @@ class PruebasVistasProteccion(CryptoTestSettingsMixin, TestCase):
             subject="auth0|vistas-cifradas",
             name="Nombre de perfil sintético",
             institution="Institución de perfil sintética",
+        )
+        plan = Plan.objects.get(slug="basico")
+        ahora = timezone.now()
+        intento = PaymentAttempt.objects.create(
+            user=self.usuario,
+            plan=plan,
+            reference_sale="referencia-vistas-proteccion",
+            expected_amount=plan.price,
+            currency=plan.currency,
+            status=PaymentAttempt.Status.APPROVED,
+            environment=PaymentAttempt.Environment.SANDBOX,
+        )
+        Subscription.objects.create(
+            user=self.usuario,
+            plan=plan,
+            payment_attempt=intento,
+            starts_at=ahora - timedelta(days=1),
+            ends_at=ahora + timedelta(days=29),
+            status=Subscription.Status.ACTIVE,
         )
         self.client.force_login(self.usuario)
 

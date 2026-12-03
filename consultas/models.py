@@ -50,6 +50,11 @@ class ExternalIdentity(models.Model):
         clear_max_length=200,
         blank=True,
     )
+    email = EncryptedCharField(
+        max_length=1920,
+        clear_max_length=320,
+        blank=True,
+    )
     institution = EncryptedCharField(
         max_length=1200,
         clear_max_length=200,

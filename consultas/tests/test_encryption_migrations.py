@@ -74,14 +74,21 @@ class PruebasMigracionCifrado(CryptoTestSettingsMixin, TransactionTestCase):
         self.assertNotIn("Nombre heredado centinela", valores[0])
         self.assertNotIn("Consulta heredada centinela", valores[2])
 
-        from consultas.models import ExternalIdentity, Message
+        aplicaciones_cifradas = MigrationExecutor(connection).loader.project_state(
+            [self.migrate_to]
+        ).apps
+        IdentidadCifrada = aplicaciones_cifradas.get_model(
+            "consultas",
+            "ExternalIdentity",
+        )
+        MensajeCifrado = aplicaciones_cifradas.get_model("consultas", "Message")
 
         self.assertEqual(
-            ExternalIdentity.objects.get(pk=identidad_id).institution,
+            IdentidadCifrada.objects.get(pk=identidad_id).institution,
             "Institución heredada centinela",
         )
         self.assertEqual(
-            Message.objects.get(pk=mensaje_id).content,
+            MensajeCifrado.objects.get(pk=mensaje_id).content,
             "Consulta heredada centinela",
         )
 

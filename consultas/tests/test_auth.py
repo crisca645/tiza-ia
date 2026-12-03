@@ -57,6 +57,23 @@ class PruebasAutenticacionAuth0(CryptoTestSettingsMixin, TestCase):
         self.assertTrue(usuario.groups.filter(name="usuario_suscriptor").exists())
         self.assertIn("_auth_user_id", self.client.session)
 
+    def test_callback_guarda_correo_de_auth0_en_identidad_protegida(self):
+        self.fake_auth0.identity["email"] = "comprador-auth0@example.test"
+
+        respuesta = self.iniciar_sesion_externa()
+
+        self.assertEqual(respuesta.status_code, 302)
+        identidad = ExternalIdentity.objects.get()
+        self.assertEqual(identidad.email, "comprador-auth0@example.test")
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT email FROM consultas_externalidentity WHERE id = %s",
+                [identidad.pk],
+            )
+            correo_almacenado = cursor.fetchone()[0]
+        self.assertNotEqual(correo_almacenado, "comprador-auth0@example.test")
+        self.assertNotIn("comprador-auth0@example.test", correo_almacenado)
+
     def test_reutiliza_identidad_existente_en_vez_de_duplicar_usuario(self):
         primera_respuesta = self.iniciar_sesion_externa()
         usuario_id = self.client.session["_auth_user_id"]
