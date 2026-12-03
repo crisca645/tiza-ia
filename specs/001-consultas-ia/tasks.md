@@ -76,7 +76,7 @@ entrada vacía, fallo/timeout y aislamiento al usar otra sesión.
 **Propósito**: Alinear documentación con la implementación y comprobar el MVP completo.
 
 - [X] T016 Actualizar `specs/001-consultas-ia/quickstart.md` para que comandos, variables de entorno, prueba Postman y escenarios coincidan con los archivos implementados; mantener la advertencia de no usar datos personales/sensibles ni publicar claves.
-- [ ] T017 Validar `manage.py` con `python manage.py check` y `python manage.py test`, confirmar que las pruebas no contacten Gemini y completar los escenarios manuales de `specs/001-consultas-ia/quickstart.md` con datos sintéticos.
+- [X] T017 Validar `manage.py` con `python manage.py check` y `python manage.py test`, confirmar que las pruebas no contacten Gemini y completar los escenarios manuales de `specs/001-consultas-ia/quickstart.md` con datos sintéticos.
 
 **Checkpoint — Grupo 4**: Revisar resultados de validación y cambios de documentación; hacer commit manual final.
 
