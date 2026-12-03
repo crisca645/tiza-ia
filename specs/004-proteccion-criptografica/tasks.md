@@ -59,9 +59,9 @@
 
 - [X] T016 [P] Actualizar `specs/004-proteccion-criptografica/research.md`, `data-model.md`, `contracts/data-protection.md` y `quickstart.md` para reflejar los campos cifrados, configuración, migración, rotación, HTTPS, errores seguros, límites de búsqueda y el envío de consultas/contexto a Gemini; documentar generación y respaldo de claves, y que perderlas vuelve irrecuperables los datos.
 - [X] T017 Ejecutar la suite `python manage.py test` con `PYTHON_DOTENV_DISABLED=1` y valores sintéticos para todas las variables requeridas, revisar automáticamente las pruebas y corregir regresiones; no ejecutar `migrate` sobre la base de desarrollo ni contactar servicios reales.
-- [ ] T018 [MANUAL DEL USUARIO] Generar una clave Fernet real, agregarla a `.env` como `ENCRYPTION_KEY` y respaldarla de forma segura fuera del repositorio siguiendo `specs/004-proteccion-criptografica/quickstart.md`; no delegar esta tarea al agente ni mostrar o leer `.env`.
-- [ ] T019 [MANUAL DEL USUARIO] Tras confirmar el respaldo de la clave, aplicar `python manage.py migrate` a la base de desarrollo y verificar el resultado de `consultas/migrations/0004_encrypt_sensitive_data.py`; esta operación no debe ejecutarse automáticamente por el agente.
-- [ ] T020 [MANUAL DEL USUARIO] Completar la validación visual y funcional de `specs/004-proteccion-criptografica/quickstart.md` en el entorno local: comprobar recuperación autorizada, aislamiento entre usuarios, ausencia de texto legible en la base y uso de HTTP local; no exponer datos sensibles en capturas, salidas ni registros.
+- [X] T018 [MANUAL DEL USUARIO] Generar una clave Fernet real, agregarla a `.env` como `ENCRYPTION_KEY` y respaldarla de forma segura fuera del repositorio siguiendo `specs/004-proteccion-criptografica/quickstart.md`; no delegar esta tarea al agente ni mostrar o leer `.env`.
+- [X] T019 [MANUAL DEL USUARIO] Tras confirmar el respaldo de la clave, aplicar `python manage.py migrate` a la base de desarrollo y verificar el resultado de `consultas/migrations/0004_encrypt_sensitive_data.py`; esta operación no debe ejecutarse automáticamente por el agente.
+- [X] T020 [MANUAL DEL USUARIO] Completar la validación visual y funcional de `specs/004-proteccion-criptografica/quickstart.md` en el entorno local: comprobar recuperación autorizada, aislamiento entre usuarios, ausencia de texto legible en la base y uso de HTTP local; no exponer datos sensibles en capturas, salidas ni registros.
 
 ## Dependencias y ejecución
 
