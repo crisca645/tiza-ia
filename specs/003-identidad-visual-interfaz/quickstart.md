@@ -35,3 +35,6 @@ python manage.py test
 5. Comprueba que no haya solicitudes de navegador a servicios de fuentes externos y que las operaciones sigan funcionando igual.
 
 No uses cuentas reales, datos personales ni consultas jurídicas sensibles en esta revisión.
+
+## Registro de revisión visual manual (2026-12-03)
+- Revisada la página de consulta en computador y en vista de celular: logo, colores, tipografías, cabecera y panel de historial se ven legibles. Resultado: aprobada.
