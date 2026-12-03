@@ -29,10 +29,10 @@ Cada tarea usa `- [ ] T### [P?] [US?] Descripción con rutas`.
 
 **Propósito**: Preparar entorno, dependencias, configuración inicial y estructura Django.
 
-- [ ] T001 [P] Crear `requirements.txt` con Django 5.2 LTS, `requests` y `python-dotenv`, sin dependencias de pago.
-- [ ] T002 [P] Crear `.env.example` con `GEMINI_API_KEY` vacío y valores de ejemplo para `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS` y `CONVERSATION_TTL_MINUTES`; verificar en `.gitignore` que `.env`, `.venv/` y `db.sqlite3` sigan excluidos.
-- [ ] T003 Crear y activar el entorno virtual `.venv\` e instalar las dependencias desde `requirements.txt`; no copiar secretos al entorno ni al repositorio.
-- [ ] T004 Inicializar el proyecto y la app Django según `plan.md`: crear `manage.py`, `config/settings.py`, `config/urls.py`, `config/wsgi.py`, `consultas/apps.py`, `consultas/urls.py` y los paquetes `consultas/services/` y `consultas/tests/`; cargar `.env` en desarrollo, configurar SQLite, sesiones, CSRF, plantillas y archivos estáticos sin fijar secretos.
+- [X] T001 [P] Crear `requirements.txt` con Django 5.2 LTS, `requests` y `python-dotenv`, sin dependencias de pago.
+- [X] T002 [P] Crear `.env.example` con `DJANGO_SECRET_KEY` y `GEMINI_API_KEY` vacíos, y valores de ejemplo para `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS` y `CONVERSATION_TTL_MINUTES`; verificar en `.gitignore` que `.env`, `.venv/` y `db.sqlite3` sigan excluidos.
+- [X] T003 Crear y activar el entorno virtual `.venv\` e instalar las dependencias desde `requirements.txt`; no copiar secretos al entorno ni al repositorio.
+- [X] T004 Inicializar el proyecto y la app Django según `plan.md`: crear `manage.py`, `config/settings.py`, `config/urls.py`, `config/wsgi.py`, `consultas/apps.py`, `consultas/urls.py` y los paquetes `consultas/services/` y `consultas/tests/`; cargar `.env` en desarrollo, configurar SQLite, sesiones, CSRF, plantillas y archivos estáticos sin fijar secretos.
 
 **Checkpoint — Grupo 1**: Revisar el entorno, dependencias, `.env.example`, exclusiones de Git y estructura Django; hacer commit manual antes de continuar.
 
