@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
@@ -8,9 +9,16 @@ from consultas.models import Conversation, Message
 
 
 class PruebasLimpiezaDeConversaciones(TestCase):
-    def crear_conversacion(self, session_key, expires_at):
+    def setUp(self):
+        self.usuario = get_user_model().objects.create_user(
+            username="usuario-limpieza-sintetico"
+        )
+        self.usuario.set_unusable_password()
+        self.usuario.save(update_fields=["password"])
+
+    def crear_conversacion(self, expires_at):
         conversacion = Conversation.objects.create(
-            session_key=session_key,
+            owner=self.usuario,
             expires_at=expires_at,
         )
         mensaje = Message.objects.create(
@@ -24,11 +32,9 @@ class PruebasLimpiezaDeConversaciones(TestCase):
     def test_elimina_conversaciones_vencidas_y_sus_mensajes(self):
         ahora = timezone.now()
         vencida, mensaje_vencido = self.crear_conversacion(
-            "sesion-vencida",
             ahora - timedelta(seconds=1),
         )
         vigente, mensaje_vigente = self.crear_conversacion(
-            "sesion-vigente",
             ahora + timedelta(hours=1),
         )
 

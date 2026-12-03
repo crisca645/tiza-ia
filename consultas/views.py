@@ -125,10 +125,6 @@ def api_consultas(request):
             400,
         )
 
-    if request.session.session_key is None:
-        request.session.create()
-    session_key = request.session.session_key
-
     conversation_id = datos.get("conversation_id")
     conversacion = None
     historial = []
@@ -151,7 +147,7 @@ def api_consultas(request):
 
         conversacion = Conversation.objects.filter(
             pk=conversation_id,
-            session_key=session_key,
+            owner=request.user,
             expires_at__gt=timezone.now(),
         ).first()
         if conversacion is None:
@@ -210,7 +206,7 @@ def api_consultas(request):
     with transaction.atomic():
         if conversacion is None:
             conversacion = Conversation.objects.create(
-                session_key=session_key,
+                owner=request.user,
                 expires_at=expiracion,
             )
             secuencia_inicial = 1

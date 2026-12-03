@@ -61,13 +61,13 @@ revise el grupo.
 
 ### Pruebas de Historia 2 — escribir antes de implementar
 
-- [ ] T013 [P] [US2] Escribir pruebas de permisos para suscriptor, administrador, cuenta inactiva, cuenta sin rol y revocación efectiva en la siguiente solicitud en `consultas/tests/test_permissions.py`.
-- [ ] T014 [P] [US2] Escribir pruebas de administración de usuarios/grupos, activación/desactivación, asignación de roles, protección CSRF y prevención de autoasignación administrativa en `consultas/tests/test_admin.py` y `consultas/tests/test_provision_admin.py`.
+- [X] T013 [P] [US2] Escribir pruebas de permisos para suscriptor, administrador, cuenta inactiva, cuenta sin rol y revocación efectiva en la siguiente solicitud en `consultas/tests/test_permissions.py`.
+- [X] T014 [P] [US2] Escribir pruebas de administración de usuarios/grupos, activación/desactivación, asignación de roles, protección CSRF y prevención de autoasignación administrativa en `consultas/tests/test_admin.py` y `consultas/tests/test_provision_admin.py`.
 
 ### Implementación de Historia 2
 
-- [ ] T015 [US2] Personalizar el área de Django Admin para que solo administradores activos con `consultas.manage_accounts` puedan activar cuentas y asignar/revocar grupos, y para impedir cambios de rol propios, en `consultas/admin.py`; aplicar las reglas de `data-model.md` para `Usuario Django.is_active`, `Usuario Django.is_staff`, `Usuario Django.groups` y los grupos/permissions `usuario_suscriptor` y `administrador`. No registrar conversaciones en el admin.
-- [ ] T016 [US2] Implementar `provision_auth0_admin` en `consultas/management/commands/provision_auth0_admin.py` para que una persona operadora confiable habilite como administrador una identidad externa ya vinculada, identificada por su `sub`; no crear superusuarios, contraseñas locales ni una ruta de autoasignación.
+- [X] T015 [US2] Personalizar el área de Django Admin para que solo administradores activos con `consultas.manage_accounts` puedan activar cuentas y asignar/revocar grupos, y para impedir cambios de rol propios, en `consultas/admin.py`; aplicar las reglas de `data-model.md` para `Usuario Django.is_active`, `Usuario Django.is_staff`, `Usuario Django.groups` y los grupos/permissions `usuario_suscriptor` y `administrador`. No registrar conversaciones en el admin.
+- [X] T016 [US2] Implementar `provision_auth0_admin` en `consultas/management/commands/provision_auth0_admin.py` para que una persona operadora confiable habilite como administrador una identidad externa ya vinculada, identificada por su `sub`; no crear superusuarios, contraseñas locales ni una ruta de autoasignación.
 
 **Checkpoint — Grupo 4**: revisar matriz de permisos y cambios de rol; commit sugerido: `feat(auth): gestionar roles y cuentas con permisos Django`.
 
@@ -81,13 +81,13 @@ revise el grupo.
 
 ### Pruebas de Historia 3 — escribir antes de implementar
 
-- [ ] T017 [P] [US3] Escribir pruebas de creación, seguimiento y aislamiento de conversaciones entre dos usuarios y un administrador, incluyendo denegación anterior a Gemini y respuesta indistinguible para ID ajeno/inexistente, en `consultas/tests/test_ownership.py`.
-- [ ] T018 [P] [US3] Escribir pruebas de migración desde la propiedad por sesión: conservar filas anónimas con `owner=NULL`, no reasignarlas y eliminar `session_key` solo al completar el cambio, en `consultas/tests/test_migrations.py`.
+- [X] T017 [P] [US3] Escribir pruebas de creación, seguimiento y aislamiento de conversaciones entre dos usuarios y un administrador, incluyendo denegación anterior a Gemini y respuesta indistinguible para ID ajeno/inexistente, en `consultas/tests/test_ownership.py`.
+- [X] T018 [P] [US3] Escribir pruebas de migración desde la propiedad por sesión: conservar filas anónimas con `owner=NULL`, no reasignarlas y eliminar `session_key` solo al completar el cambio, en `consultas/tests/test_migrations.py`.
 
 ### Implementación de Historia 3
 
-- [ ] T019 [US3] Completar el modelo de propiedad en `consultas/models.py` y generar `consultas/migrations/0003_finalize_user_ownership.py`: quitar `session_key`, conservar las filas antiguas sin dueño y exigir `owner_id` en toda conversación nueva; seguir `data-model.md` para `Conversation.id`, `Conversation.owner_id`, `Conversation.created_at`, `Conversation.updated_at` y `Conversation.expires_at`.
-- [ ] T020 [US3] Cambiar creación, carga del contexto y seguimiento en `consultas/views.py` para filtrar siempre por `owner=request.user`, asociar nuevas conversaciones al usuario activo y devolver `404` sin contenido para ajenas, huérfanas o vencidas; mantener la secuencia de mensajes y la persistencia solo tras una respuesta válida.
+- [X] T019 [US3] Completar el modelo de propiedad en `consultas/models.py` y generar `consultas/migrations/0003_finalize_user_ownership.py`: quitar `session_key`, conservar las filas antiguas sin dueño y exigir `owner_id` en toda conversación nueva; seguir `data-model.md` para `Conversation.id`, `Conversation.owner_id`, `Conversation.created_at`, `Conversation.updated_at` y `Conversation.expires_at`.
+- [X] T020 [US3] Cambiar creación, carga del contexto y seguimiento en `consultas/views.py` para filtrar siempre por `owner=request.user`, asociar nuevas conversaciones al usuario activo y devolver `404` sin contenido para ajenas, huérfanas o vencidas; mantener la secuencia de mensajes y la persistencia solo tras una respuesta válida.
 
 **Checkpoint — Grupo 5**: revisar migración y aislamiento de suscriptor y administrador; commit sugerido: `feat(consultas): vincular conversaciones a su propietario autenticado`.
 
@@ -97,8 +97,8 @@ revise el grupo.
 
 **Propósito**: integrar historias, actualizar la guía y dejar la comprobación real del proveedor como último paso.
 
-- [ ] T021 Ejecutar la suite automatizada completa con Auth0 simulado, `PYTHON_DOTENV_DISABLED=1` y valores sintéticos en `consultas/tests/`; confirmar que las pruebas no contactan Auth0/Gemini ni imprimen o necesitan secretos reales.
-- [ ] T022 Actualizar `specs/002-user-auth-access/quickstart.md` para que coincidan rutas, callback, roles, bootstrap, pruebas y límites de datos con la implementación; no agregar credenciales ni ejemplos de valores secretos.
+- [X] T021 Ejecutar la suite automatizada completa con Auth0 simulado, `PYTHON_DOTENV_DISABLED=1` y valores sintéticos en `consultas/tests/`; confirmar que las pruebas no contactan Auth0/Gemini ni imprimen o necesitan secretos reales.
+- [X] T022 Actualizar `specs/002-user-auth-access/quickstart.md` para que coincidan rutas, callback, roles, bootstrap, pruebas y límites de datos con la implementación; no agregar credenciales ni ejemplos de valores secretos.
 - [ ] T023 Validar manualmente el flujo completo con una cuenta real de Auth0 y el callback `http://127.0.0.1:8000/callback/`, siguiendo `specs/002-user-auth-access/quickstart.md`: alta, perfil, login, página protegida, logout y denegación posterior. No enviar consultas a Gemini durante esta validación ni mostrar/registrar credenciales, códigos o tokens; anotar únicamente el resultado sin datos personales en `specs/002-user-auth-access/quickstart.md`.
 
 **Checkpoint — Grupo 6**: revisar el resultado manual y la guía sin secretos; commit sugerido: `docs(auth): registrar validación local de Auth0`.

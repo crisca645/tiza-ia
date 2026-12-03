@@ -15,21 +15,20 @@ from consultas.tests.fakes import FakeAIService
 class PruebasAPIConsultas(TestCase):
     def setUp(self):
         self.cliente = Client()
-        usuario = get_user_model().objects.create_user(username="usuario-prueba")
-        usuario.set_unusable_password()
-        usuario.save(update_fields=["password"])
-        usuario.groups.add(Group.objects.get(name="usuario_suscriptor"))
+        self.usuario = get_user_model().objects.create_user(
+            username="usuario-prueba"
+        )
+        self.usuario.set_unusable_password()
+        self.usuario.save(update_fields=["password"])
+        self.usuario.groups.add(Group.objects.get(name="usuario_suscriptor"))
         ExternalIdentity.objects.create(
-            user=usuario,
+            user=self.usuario,
             issuer="https://auth0.test.local/",
             subject="auth0|usuario-prueba",
             name="Usuario de prueba",
             institution="Institución sintética",
         )
-        self.cliente.force_login(usuario)
-        sesion = self.cliente.session
-        sesion.save()
-        self.clave_sesion = sesion.session_key
+        self.cliente.force_login(self.usuario)
 
     def enviar(self, datos, cliente=None):
         return (cliente or self.cliente).post(
@@ -38,9 +37,9 @@ class PruebasAPIConsultas(TestCase):
             content_type="application/json",
         )
 
-    def crear_conversacion(self, clave_sesion):
+    def crear_conversacion(self, propietario):
         return Conversation.objects.create(
-            session_key=clave_sesion,
+            owner=propietario,
             expires_at=timezone.now() + timedelta(hours=1),
         )
 
@@ -57,7 +56,7 @@ class PruebasAPIConsultas(TestCase):
             Message.objects.filter(conversation=conversacion).order_by("sequence")
         )
         self.assertEqual(datos["respuesta"], "Respuesta jurídica sintética")
-        self.assertEqual(conversacion.session_key, self.clave_sesion)
+        self.assertEqual(conversacion.owner_id, self.usuario.pk)
         self.assertEqual(
             [(mensaje.role, mensaje.content) for mensaje in mensajes],
             [
@@ -113,8 +112,11 @@ class PruebasAPIConsultas(TestCase):
         self.assertEqual(Conversation.objects.count(), 0)
         self.assertEqual(Message.objects.count(), 0)
 
-    def test_rechaza_conversacion_de_otra_sesion(self):
-        conversacion = self.crear_conversacion("sesion-ajena")
+    def test_rechaza_conversacion_de_otro_usuario(self):
+        otro_usuario = get_user_model().objects.create_user(
+            username="otro-propietario"
+        )
+        conversacion = self.crear_conversacion(otro_usuario)
         servicio = FakeAIService()
 
         with patch("consultas.views.get_ai_service", return_value=servicio):

@@ -45,14 +45,19 @@ Edita `.env` localmente y completa los nombres indicados. No leas ni imprimas su
 comandos o logs:
 
 ```dotenv
+DJANGO_SECRET_KEY=
 AUTH0_DOMAIN=
 AUTH0_CLIENT_ID=
 AUTH0_CLIENT_SECRET=
+GEMINI_API_KEY=
 ```
 
 `AUTH0_DOMAIN` es el dominio del tenant (sin `https://` ni barra final). `settings.py` construye
-el issuer/discovery a partir de ese dominio. El archivo `.env` debe permanecer ignorado por Git;
-`.env.example` mantiene los tres valores vacíos.
+el issuer/discovery a partir de ese dominio. La clave de Django es obligatoria; las opciones de
+Gemini controlan el proveedor de IA y la vigencia de las conversaciones. `GEMINI_MODEL`,
+`GEMINI_TIMEOUT_SECONDS` y `CONVERSATION_TTL_MINUTES` tienen valores de configuración no secretos
+en `.env.example`. El archivo `.env` debe permanecer ignorado por Git; `.env.example` mantiene
+vacíos los valores secretos.
 
 Aplica las migraciones e inicia el servidor:
 
@@ -63,20 +68,49 @@ python manage.py runserver 127.0.0.1:8000
 
 Abre `http://127.0.0.1:8000/login/` con la cuenta elegida para administración. Tras un callback
 válido, Django crea la sesión; si falta la institución, se solicita antes de mostrar las
-consultas. Cuando la identidad ya esté registrada, una persona operadora confiable ejecuta
-`python manage.py provision_auth0_admin --subject "<Auth0-sub>"` con el `sub` de esa identidad
-para asignar el grupo administrador. El comando no crea una contraseña local y no se ofrece en la
-interfaz de login. Para terminar la sesión, envía el formulario CSRF-protegido de cierre de
-sesión.
+consultas. Rutas principales:
+
+| Ruta | Función y acceso |
+|---|---|
+| `/login/` | Inicia el flujo de autenticación con Auth0. |
+| `/callback/` | Callback OIDC registrado para desarrollo local. |
+| `/logout/` | Cierra la sesión mediante un formulario protegido por CSRF. |
+| `/cuenta/perfil/` | Permite a la persona autenticada completar su institución. |
+| `/` | Página de consultas; requiere usuario activo con permiso de consulta. |
+| `/api/consultas/` | API JSON de consultas; requiere autenticación, permiso y CSRF. |
+| `/admin/` | Gestión restringida de cuentas para administradores activos. |
+
+El rol inicial es `usuario_suscriptor`: permite consultar, pero no administrar cuentas. El grupo
+`administrador` concede el permiso de gestión; el Admin solo permite activar/desactivar otras
+cuentas y asignar/revocar roles. No permite altas locales, borrados, edición del propio rol ni
+acceso a conversaciones.
+
+Para el primer administrador, inicia sesión con la identidad elegida y, una vez que su identidad
+externa esté vinculada, una persona operadora confiable ejecuta
+`python manage.py provision_auth0_admin --subject "<Auth0-sub>"` usando el `sub` de esa identidad.
+El comando requiere una identidad única ya registrada; habilita la cuenta y asigna el grupo
+administrador. No crea una contraseña local, un superusuario ni una ruta de autoasignación desde
+la interfaz. Un cambio o revocación del rol se aplica en solicitudes posteriores.
+
+Cada conversación nueva queda asociada al usuario autenticado. La API solo carga o continúa
+conversaciones cuyo propietario sea la cuenta actual; administradores incluidos. Los registros
+anónimos heredados conservan `owner=NULL`, no se reasignan y no se pueden consultar. Las
+migraciones mantienen esas filas y eliminan la asociación antigua por sesión. Para terminar la
+sesión, envía el formulario CSRF-protegido de cierre de sesión.
 
 ## Validación automatizada
 
 ```powershell
+$env:PYTHON_DOTENV_DISABLED = "1"
+# Proveer valores sintéticos a las variables requeridas por settings.py en el entorno de prueba.
 python manage.py test
 ```
 
 Las pruebas usan dobles del cliente Auth0, JWKS/JWT firmados de fixture y consultas sintéticas.
-No requieren tenant real ni secretos, ni llaman a Auth0. Cubren como mínimo:
+Para que sean independientes del equipo, define valores sintéticos para la clave de Django, las
+tres variables de Auth0 y la configuración de Gemini antes de ejecutarlas; `PYTHON_DOTENV_DISABLED`
+impide cargar el `.env` local. No requieren tenant real ni llaman a Auth0 o Gemini. Cubren como
+mínimo:
 
 - `state`, `nonce`, firma, issuer, audiencia y expiración correctos e incorrectos;
 - creación de usuario suscriptor, rechazo de identidad inválida y error del proveedor;
@@ -88,6 +122,7 @@ No requieren tenant real ni secretos, ni llaman a Auth0. Cubren como mínimo:
   para conversaciones nuevas;
 - protección CSRF de cierre de sesión y operaciones administrativas sensibles.
 - bootstrap inicial administrativo solo mediante comando operativo, sin autoasignación desde la UI.
+- ninguna prueba requiere una contraseña local utilizable, token persistido ni credenciales reales.
 
 ## Contratos relacionados
 
@@ -101,5 +136,7 @@ No requieren tenant real ni secretos, ni llaman a Auth0. Cubren como mínimo:
 
 El desarrollo local usa SQLite y solo datos sintéticos. Antes de producción deben configurarse
 HTTPS, cookies seguras y cifrado en reposo del almacenamiento, además de revisar que los logs no
-incluyan tokens, secretos, claims completos ni consultas. Esta guía no habilita el uso de datos
-reales mientras esas condiciones no estén satisfechas.
+incluyan tokens, secretos, claims completos ni consultas. Las contraseñas no se almacenan en
+Tiza.ia: Auth0 es el proveedor de identidad, las cuentas locales tienen contraseña inutilizable y
+los tokens no se persisten. Esta guía no habilita el uso de datos reales mientras esas condiciones
+no estén satisfechas.

@@ -1,13 +1,13 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 
 
 class Conversation(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    session_key = models.CharField(max_length=40)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -24,12 +24,13 @@ class Conversation(models.Model):
             ("use_consultas", "Puede usar las consultas jurídicas"),
             ("manage_accounts", "Puede gestionar las cuentas de usuario"),
         ]
-        constraints = [
-            models.CheckConstraint(
-                condition=~models.Q(session_key=""),
-                name="conv_session_key_no_vacia",
-            ),
-        ]
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.owner_id is None:
+            raise ValidationError(
+                {"owner": "Toda conversación nueva debe tener una persona propietaria."}
+            )
+        return super().save(*args, **kwargs)
 
 
 class ExternalIdentity(models.Model):

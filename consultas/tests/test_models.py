@@ -1,6 +1,7 @@
 import uuid
 from datetime import timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
@@ -9,9 +10,16 @@ from consultas.models import Conversation, Message
 
 
 class PruebasConversation(TestCase):
-    def crear_conversacion(self, session_key="sesion-prueba"):
+    def setUp(self):
+        self.usuario = get_user_model().objects.create_user(
+            username="usuario-modelo-sintetico"
+        )
+        self.usuario.set_unusable_password()
+        self.usuario.save(update_fields=["password"])
+
+    def crear_conversacion(self):
         return Conversation.objects.create(
-            session_key=session_key,
+            owner=self.usuario,
             expires_at=timezone.now() + timedelta(hours=1),
         )
 
@@ -25,14 +33,16 @@ class PruebasConversation(TestCase):
         self.assertTrue(timezone.is_aware(conversacion.updated_at))
         self.assertGreater(conversacion.expires_at, timezone.now())
 
-    def test_session_key_es_obligatoria(self):
+    def test_propietario_es_obligatorio_en_conversaciones_nuevas(self):
         conversacion = Conversation(
-            session_key="",
             expires_at=timezone.now() + timedelta(hours=1),
         )
 
-        with self.assertRaises(ValidationError):
-            conversacion.full_clean()
+        with self.assertRaisesMessage(
+            ValidationError,
+            "Toda conversación nueva debe tener una persona propietaria.",
+        ):
+            conversacion.save()
 
     def test_mensaje_acepta_roles_validos_y_se_relaciona_con_conversacion(self):
         conversacion = self.crear_conversacion()
@@ -73,7 +83,13 @@ class PruebasConversation(TestCase):
 
     def test_secuencia_es_positiva_unica_por_conversacion_y_ordenable(self):
         conversacion = self.crear_conversacion()
-        otra_conversacion = self.crear_conversacion("otra-sesion")
+        otro_usuario = get_user_model().objects.create_user(
+            username="otro-usuario-modelo-sintetico"
+        )
+        otra_conversacion = Conversation.objects.create(
+            owner=otro_usuario,
+            expires_at=timezone.now() + timedelta(hours=1),
+        )
         Message.objects.create(
             conversation=conversacion,
             sequence=2,
