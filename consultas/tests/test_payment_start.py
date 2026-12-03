@@ -79,6 +79,10 @@ class PruebasInicioPago(CryptoTestSettingsMixin, TestCase):
         self.assertEqual(campos["tax"], "0")
         self.assertEqual(campos["taxReturnBase"], "0")
         self.assertEqual(
+            campos["responseUrl"],
+            "https://tiza-inicio.synthetic.test/retorno/",
+        )
+        self.assertEqual(
             campos["buyerFullName"],
             "Nombre de comprador sintético",
         )
@@ -118,6 +122,30 @@ class PruebasInicioPago(CryptoTestSettingsMixin, TestCase):
             PaymentAttempt.objects.get().expected_amount,
             Plan.objects.get(slug="avanzado").price,
         )
+
+    def test_respuesta_local_omite_response_url_y_muestra_retorno_manual(self):
+        urls_locales = (
+            "http://localhost:8000/suscripciones/pagos/retorno/",
+            "http://127.0.0.1:8000/suscripciones/pagos/retorno/",
+            "http://10.12.0.8:8000/suscripciones/pagos/retorno/",
+        )
+        for url in urls_locales:
+            with self.subTest(url=url), override_settings(PAYU_RESPONSE_URL=url):
+                respuesta = self.client.post(
+                    "/suscripciones/pagos/iniciar/basico/",
+                )
+
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertNotIn("responseUrl", respuesta.context["campos"])
+                self.assertTrue(respuesta.context["retorno_manual"])
+                self.assertContains(
+                    respuesta,
+                    "Después de pagar, vuelve manualmente a Tiza.ia",
+                )
+                self.assertContains(
+                    respuesta,
+                    'href="/suscripciones/"',
+                )
 
     def test_usuario_sin_correo_recibe_error_de_perfil_con_plantilla_base(self):
         self.identidad.email = ""

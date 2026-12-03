@@ -97,6 +97,23 @@ class PruebasConfiguracionPayU(SimpleTestCase):
             "https://tiza.test/pagos/retorno/",
         )
 
+    def test_detecta_respuesta_local_o_privada_y_conserva_url_publica(self):
+        for url in (
+            "http://localhost:8000/suscripciones/pagos/retorno/",
+            "http://127.0.0.1:8000/suscripciones/pagos/retorno/",
+            "http://192.168.1.25:8000/suscripciones/pagos/retorno/",
+            "http://[fd00::1]:8000/suscripciones/pagos/retorno/",
+        ):
+            with self.subTest(url=url), override_settings(PAYU_RESPONSE_URL=url):
+                configuracion = obtener_configuracion_payu("checkout")
+                self.assertTrue(configuracion.response_url_local)
+
+        with override_settings(
+            PAYU_RESPONSE_URL="https://tiza-publica.synthetic.test/retorno/"
+        ):
+            configuracion = obtener_configuracion_payu("checkout")
+            self.assertFalse(configuracion.response_url_local)
+
     def test_prefiere_secreto_de_confirmacion_explicito(self):
         configuracion = obtener_configuracion_payu("confirmacion")
 

@@ -7,6 +7,15 @@
         <section class="panel-planes tarjeta">
             <h1>Continúa con el pago</h1>
             <p>Vas a continuar con el plan {{ plan.name }} en el checkout hospedado de PayU.</p>
+            {% if retorno_manual %}
+                <p>
+                    PayU no puede volver a una dirección local o privada.
+                    Después de pagar, vuelve manualmente a Tiza.ia para consultar tus planes.
+                </p>
+                <p>
+                    <a href="{% url 'consultas:planes' %}">Volver a los planes de Tiza.ia</a>
+                </p>
+            {% endif %}
             <form action="{{ checkout_url }}" method="post">
                 {% for nombre, valor in campos.items %}
                     <input type="hidden" name="{{ nombre }}" value="{{ valor }}">

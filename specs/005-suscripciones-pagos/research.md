@@ -108,3 +108,9 @@ Las siguientes decisiones están implementadas como supuestos explícitos del us
 - [Integraciones: API Key, API Login y firma](https://developers.payulatam.com/latam/es/docs/integrations.html)
 
 La guía oficial de pruebas enlazada desde “Empezando...” respondió con error 503 durante la consulta; por tanto, no se derivan de ella campos, URLs o valores de prueba.
+
+## Limitación del entorno local de pruebas: URL de retorno
+
+En las pruebas del entorno local se observó que PayU Sandbox devuelve un 403 de CloudFront cuando el formulario incluye un `responseUrl` con `localhost`, `127.0.0.1` o una dirección privada. El formulario puede abrir el checkout al omitir ese campo; la `confirmationUrl` HTTPS de pruebas no provoca el bloqueo observado.
+
+Por ello, Tiza.ia omite `responseUrl` del formulario de WebCheckout cuando `PAYU_RESPONSE_URL` apunta a `localhost`, a una dirección loopback, privada o link-local. La pantalla previa al checkout avisa que, después de pagar, el usuario debe volver manualmente a Tiza.ia y ofrece un enlace a los planes. Para una URL pública se conserva el campo y el flujo de retorno habitual. Esta es una limitación observada en el entorno local de pruebas, no una regla adicional atribuida a la documentación de PayU. La fórmula y el cálculo de la firma del formulario permanecen sin cambios.

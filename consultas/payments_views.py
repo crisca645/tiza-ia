@@ -170,6 +170,7 @@ def iniciar_pago(request: HttpRequest, plan_slug: str) -> HttpResponse:
             "checkout_url": destino,
             "campos": campos,
             "plan": plan,
+            "retorno_manual": configuracion.response_url_local,
         },
     )
 

@@ -59,10 +59,11 @@ def construir_formulario_checkout(
         "algorithmSignature": "HMAC-SHA256",
         "buyerFullName": nombre_comprador,
         "buyerEmail": correo_comprador,
-        "responseUrl": configuracion.response_url,
         "confirmationUrl": configuracion.confirmation_url,
         "test": "1" if configuracion.environment == "sandbox" else "0",
     }
+    if not configuracion.response_url_local:
+        campos["responseUrl"] = configuracion.response_url
 
     destino = (
         URL_CHECKOUT_SANDBOX

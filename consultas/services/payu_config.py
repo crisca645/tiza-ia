@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from ipaddress import ip_address
 from urllib.parse import urlparse
 
 from django.conf import settings
@@ -15,6 +16,29 @@ class ConfiguracionPayU:
     response_url: str
     confirmation_url: str
     production_url: str
+
+    @property
+    def response_url_local(self) -> bool:
+        try:
+            host = urlparse(self.response_url).hostname
+        except ValueError:
+            return False
+        if host is None:
+            return False
+
+        host = host.rstrip(".").lower()
+        if host == "localhost" or host.endswith((".localhost", ".local")):
+            return True
+
+        try:
+            direccion = ip_address(host)
+        except ValueError:
+            return False
+        return (
+            direccion.is_private
+            or direccion.is_loopback
+            or direccion.is_link_local
+        )
 
 
 def obtener_configuracion_payu(operacion: str) -> ConfiguracionPayU:
