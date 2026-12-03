@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpRequest, HttpResponse, HttpResponseNotFound
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -37,6 +37,25 @@ def _precio_visible(precio: Decimal) -> str:
     return f"${importe} COP/mes"
 
 
+def _error_inicio_pago(
+    request: HttpRequest,
+    mensaje: str,
+    estado: int,
+    destino: str,
+    texto_enlace: str,
+) -> HttpResponse:
+    return render(
+        request,
+        "consultas/error_pago.html",
+        {
+            "mensaje": mensaje,
+            "enlace_url": reverse(destino),
+            "texto_enlace": texto_enlace,
+        },
+        status=estado,
+    )
+
+
 @require_GET
 def catalogo_planes(request: HttpRequest) -> HttpResponse:
     if not request.user.is_authenticated:
@@ -54,32 +73,80 @@ def iniciar_pago(request: HttpRequest, plan_slug: str) -> HttpResponse:
     if not request.user.is_authenticated:
         return _redireccion_login(request)
     if not request.user.is_active:
-        return HttpResponse("La cuenta no tiene acceso activo.", status=403)
+        return _error_inicio_pago(
+            request,
+            "La cuenta no tiene acceso activo.",
+            403,
+            "consultas:planes",
+            "Volver a los planes",
+        )
 
-    plan = get_object_or_404(Plan, slug=plan_slug, is_active=True)
+    plan = Plan.objects.filter(slug=plan_slug, is_active=True).first()
+    if plan is None:
+        return _error_inicio_pago(
+            request,
+            "El plan elegido no está disponible.",
+            404,
+            "consultas:planes",
+            "Ver los planes disponibles",
+        )
+
     try:
         identidad = request.user.external_identity
         nombre = identidad.name.strip()
         correo = identidad.email.strip()
     except ExternalIdentity.DoesNotExist:
-        return HttpResponse("Completa tu perfil antes de iniciar el pago.", status=400)
+        return _error_inicio_pago(
+            request,
+            "No encontramos tu perfil de identidad. Completa tu perfil para agregar tu nombre y correo electrónico antes de iniciar el pago.",
+            400,
+            "consultas:perfil",
+            "Completar mi perfil",
+        )
     except (EncryptionConfigurationError, EncryptedValueError):
         logger.warning("payment_checkout_failed code=protection_unavailable")
-        return HttpResponse(
+        return _error_inicio_pago(
+            request,
             "No se puede procesar la información protegida en este momento.",
-            status=503,
+            503,
+            "consultas:perfil",
+            "Volver a mi perfil",
         )
 
-    if not nombre or not correo:
-        return HttpResponse("Completa tu perfil antes de iniciar el pago.", status=400)
+    faltantes = []
+    if not nombre:
+        faltantes.append("el nombre")
+    if not correo:
+        faltantes.append("el correo electrónico")
+    if faltantes:
+        if len(faltantes) == 2:
+            mensaje = (
+                "Faltan el nombre y el correo electrónico en tu perfil. "
+                "Complétalos antes de iniciar el pago."
+            )
+        else:
+            mensaje = (
+                f"Falta {faltantes[0]} en tu perfil. "
+                "Complétalo antes de iniciar el pago."
+            )
+        return _error_inicio_pago(
+            request,
+            mensaje,
+            400,
+            "consultas:perfil",
+            "Completar mi perfil",
+        )
 
     try:
         configuracion = obtener_configuracion_payu("checkout")
     except ImproperlyConfigured:
         logger.warning("payment_checkout_failed code=configuration")
-        return HttpResponse(
+        return _error_inicio_pago(
+            request,
             "Los pagos no están configurados. Inténtalo más tarde.",
-            status=503,
+            503,
+            "consultas:planes",
+            "Volver a los planes",
         )
 
     intento = PaymentAttempt.objects.create(

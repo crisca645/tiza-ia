@@ -84,9 +84,8 @@ def _obtener_o_crear_identidad(claims):
         .first()
     )
     if identidad is not None:
-        if claims["email"] and identidad.email != claims["email"]:
-            identidad.email = claims["email"]
-            identidad.save(update_fields=["email", "updated_at"])
+        identidad.email = claims["email"]
+        identidad.save(update_fields=["email", "updated_at"])
         return identidad
 
     User = get_user_model()

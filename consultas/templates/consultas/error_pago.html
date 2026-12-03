@@ -1,0 +1,11 @@
+{% extends "consultas/base.html" %}
+
+{% block title %}No se pudo iniciar el pago | Tiza.ia{% endblock %}
+
+{% block content %}
+    <section class="tarjeta panel-perfil" role="alert">
+        <h1>No se pudo iniciar el pago</h1>
+        <p>{{ mensaje }}</p>
+        <a href="{{ enlace_url }}">{{ texto_enlace }}</a>
+    </section>
+{% endblock %}

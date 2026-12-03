@@ -119,18 +119,75 @@ class PruebasInicioPago(CryptoTestSettingsMixin, TestCase):
             Plan.objects.get(slug="avanzado").price,
         )
 
-    def test_usuario_sin_correo_o_nombre_no_inicia_intento(self):
+    def test_usuario_sin_correo_recibe_error_de_perfil_con_plantilla_base(self):
         self.identidad.email = ""
-        self.identidad.name = ""
-        self.identidad.save(update_fields=["email", "name"])
+        self.identidad.save(update_fields=["email"])
 
         respuesta = self.client.post(
             "/suscripciones/pagos/iniciar/basico/",
         )
 
         self.assertEqual(respuesta.status_code, 400)
+        self.assertTemplateUsed(respuesta, "consultas/error_pago.html")
+        self.assertTemplateUsed(respuesta, "consultas/base.html")
+        self.assertContains(respuesta, "consultas/styles.css", status_code=400)
+        self.assertContains(respuesta, "Tiza.ia", status_code=400)
+        self.assertContains(
+            respuesta,
+            "Falta el correo electrónico",
+            status_code=400,
+        )
+        self.assertContains(
+            respuesta,
+            'href="/cuenta/perfil/"',
+            status_code=400,
+        )
         self.assertEqual(PaymentAttempt.objects.count(), 0)
         self.assertEqual(Subscription.objects.count(), 0)
+
+    def test_usuario_sin_nombre_recibe_error_especifico_con_plantilla_base(self):
+        self.identidad.name = ""
+        self.identidad.save(update_fields=["name"])
+
+        respuesta = self.client.post(
+            "/suscripciones/pagos/iniciar/basico/",
+        )
+
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertTemplateUsed(respuesta, "consultas/error_pago.html")
+        self.assertTemplateUsed(respuesta, "consultas/base.html")
+        self.assertContains(
+            respuesta,
+            "Falta el nombre",
+            status_code=400,
+        )
+        self.assertContains(
+            respuesta,
+            'href="/cuenta/perfil/"',
+            status_code=400,
+        )
+        self.assertEqual(PaymentAttempt.objects.count(), 0)
+
+    def test_error_de_configuracion_payu_usa_plantilla_y_enlace_a_planes(self):
+        with override_settings(PAYU_API_KEY="", PAYU_MERCHANT_ID=""):
+            respuesta = self.client.post(
+                "/suscripciones/pagos/iniciar/basico/",
+            )
+
+        self.assertEqual(respuesta.status_code, 503)
+        self.assertTemplateUsed(respuesta, "consultas/error_pago.html")
+        self.assertTemplateUsed(respuesta, "consultas/base.html")
+        self.assertContains(
+            respuesta,
+            "Los pagos no están configurados",
+            status_code=503,
+        )
+        self.assertContains(
+            respuesta,
+            'href="/suscripciones/"',
+            status_code=503,
+        )
+        self.assertEqual(PaymentAttempt.objects.count(), 0)
 
     def test_usuario_no_autenticado_no_inicia_pago(self):
         self.client.logout()

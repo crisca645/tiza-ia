@@ -2,10 +2,12 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
+from consultas.services.auth0 import Auth0OIDCService
 from consultas.tests.crypto_test_settings import nueva_clave_sintetica
 
 
@@ -21,6 +23,16 @@ from consultas.tests.crypto_test_settings import nueva_clave_sintetica
     DJANGO_HTTPS_ENABLED=False,
 )
 class PruebasConfiguracionAutenticacion(SimpleTestCase):
+    @patch("consultas.services.auth0.OAuth")
+    def test_solicita_el_alcance_email_al_proveedor_oidc(self, oauth):
+        Auth0OIDCService()
+
+        argumentos = oauth.return_value.register.call_args.kwargs
+        self.assertEqual(
+            argumentos["client_kwargs"]["scope"],
+            "openid profile email",
+        )
+
     def test_lee_configuracion_auth0_del_entorno_sintetico(self):
         entorno = os.environ.copy()
         entorno.update(

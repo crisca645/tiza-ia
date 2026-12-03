@@ -74,6 +74,30 @@ class PruebasAutenticacionAuth0(CryptoTestSettingsMixin, TestCase):
         self.assertNotEqual(correo_almacenado, "comprador-auth0@example.test")
         self.assertNotIn("comprador-auth0@example.test", correo_almacenado)
 
+    def test_callback_actualiza_correo_en_cada_inicio_y_no_inventa_si_falta(self):
+        self.fake_auth0.identity["email"] = "correo-anterior@example.test"
+        self.iniciar_sesion_externa()
+        self.client.logout()
+
+        self.fake_auth0.identity["email"] = "correo-actual@example.test"
+        self.iniciar_sesion_externa()
+        identidad = ExternalIdentity.objects.get()
+        self.assertEqual(identidad.email, "correo-actual@example.test")
+        self.client.logout()
+
+        self.fake_auth0.identity.pop("email")
+        respuesta = self.iniciar_sesion_externa()
+
+        self.assertEqual(respuesta.status_code, 302)
+        identidad.refresh_from_db()
+        self.assertEqual(identidad.email, "")
+
+    def test_callback_no_inventa_correo_si_auth0_no_lo_entrega(self):
+        respuesta = self.iniciar_sesion_externa()
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(ExternalIdentity.objects.get().email, "")
+
     def test_reutiliza_identidad_existente_en_vez_de_duplicar_usuario(self):
         primera_respuesta = self.iniciar_sesion_externa()
         usuario_id = self.client.session["_auth_user_id"]

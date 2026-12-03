@@ -33,7 +33,7 @@ class Auth0OIDCService:
             server_metadata_url=(
                 f"https://{self.domain}/.well-known/openid-configuration"
             ),
-            client_kwargs={"scope": "openid profile"},
+            client_kwargs={"scope": "openid profile email"},
         )
 
     @property
