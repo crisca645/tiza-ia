@@ -5,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 
+from consultas.fields import EncryptedCharField, EncryptedTextField
+
 
 class Conversation(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -42,8 +44,16 @@ class ExternalIdentity(models.Model):
     )
     issuer = models.URLField(max_length=255)
     subject = models.CharField(max_length=255)
-    name = models.CharField(max_length=200, blank=True)
-    institution = models.CharField(max_length=200, blank=True)
+    name = EncryptedCharField(
+        max_length=1200,
+        clear_max_length=200,
+        blank=True,
+    )
+    institution = EncryptedCharField(
+        max_length=1200,
+        clear_max_length=200,
+        blank=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -69,7 +79,7 @@ class Message(models.Model):
     )
     sequence = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     role = models.CharField(max_length=9, choices=Role.choices)
-    content = models.TextField()
+    content = EncryptedTextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

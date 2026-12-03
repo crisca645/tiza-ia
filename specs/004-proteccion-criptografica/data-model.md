@@ -49,6 +49,7 @@ Los valores de ejemplo permanecen vacíos en `.env.example`. Las pruebas suminis
 
 - Los valores persistidos usan un marcador de versión no secreto seguido por un token generado por Fernet. La marca permite distinguir datos cifrados de los registros heredados durante la migración; no incluye el texto claro ni la clave.
 - El campo Django presenta texto claro a la aplicación tras validar autenticidad. Al guardar, valida la presencia y formato de la clave activa antes de persistir; nunca retorna ni guarda el valor claro como fallback.
+- Los valores vacíos de `ExternalIdentity.name` e `institution` se guardan vacíos porque no contienen información sensible; los valores no vacíos de esos campos y todos los mensajes persistidos deben tener el marcador versionado. Un mensaje vacío sigue rechazado por el modelo y su restricción existente.
 - Si el token está truncado, alterado, tiene versión no admitida o ninguna clave configurada puede abrirlo, la recuperación falla de forma controlada y no devuelve el token como texto.
 - En consultas nuevas, la verificación de configuración se realiza antes de llamar a Gemini y de guardar. Para seguimientos, se descifra el contexto autorizado antes de contactar Gemini.
 - Las búsquedas por `owner`, IDs, rol, secuencia y fechas continúan disponibles. Las búsquedas y filtros por contenido claro de `content`, `name` o `institution` no se soportan.

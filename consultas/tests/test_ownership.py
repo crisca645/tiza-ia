@@ -8,6 +8,7 @@ from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
 from consultas.models import Conversation, ExternalIdentity
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAIService
 
 
@@ -25,8 +26,9 @@ from consultas.tests.fakes import FakeAIService
     GEMINI_TIMEOUT_SECONDS=5,
     CONVERSATION_TTL_MINUTES=60,
 )
-class PruebasPropiedadDeConversaciones(TestCase):
+class PruebasPropiedadDeConversaciones(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.suscriptor, self.cliente_suscriptor = self.crear_usuario(
             "propietario-uno",
             "usuario_suscriptor",

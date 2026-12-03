@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from consultas.models import ExternalIdentity
 from consultas.services.base import Auth0AuthenticationError
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAuth0Service
 
 
@@ -22,8 +23,9 @@ from consultas.tests.fakes import FakeAuth0Service
     CSRF_COOKIE_SECURE=False,
     ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1"],
 )
-class PruebasAutenticacionAuth0(TestCase):
+class PruebasAutenticacionAuth0(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.fake_auth0 = FakeAuth0Service()
         patcher = patch(
             "consultas.auth_views.get_auth0_service",
@@ -147,7 +149,7 @@ class PruebasAutenticacionAuth0(TestCase):
         self.assertEqual(identidad.institution, "Institución de prueba")
 
 
-class PruebasMigracionDeIdentidad(TransactionTestCase):
+class PruebasMigracionDeIdentidad(CryptoTestSettingsMixin, TransactionTestCase):
     migrate_from = ("consultas", "0001_initial")
     migrate_to = ("consultas", "0002_user_ownership")
 

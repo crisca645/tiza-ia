@@ -6,6 +6,7 @@ from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 
 from consultas.models import Conversation
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 
 @override_settings(
@@ -22,7 +23,10 @@ from consultas.models import Conversation
     GEMINI_TIMEOUT_SECONDS=5,
     CONVERSATION_TTL_MINUTES=60,
 )
-class PruebasMigracionPropiedadUsuario(TransactionTestCase):
+class PruebasMigracionPropiedadUsuario(
+    CryptoTestSettingsMixin,
+    TransactionTestCase,
+):
     migrate_from = ("consultas", "0002_user_ownership")
     migrate_to = ("consultas", "0003_finalize_user_ownership")
 

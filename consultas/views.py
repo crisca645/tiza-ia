@@ -1,4 +1,5 @@
 import json
+import logging
 import uuid
 from datetime import timedelta
 
@@ -13,7 +14,23 @@ from django.views.decorators.http import require_POST
 
 from consultas.models import Conversation, ExternalIdentity, Message
 from consultas.services.base import AIServiceError, AIServiceTimeoutError
+from consultas.services.encryption import (
+    EncryptedValueError,
+    EncryptionConfigurationError,
+    ensure_encryption_available,
+)
 from consultas.services.gemini import GeminiService
+
+logger = logging.getLogger(__name__)
+
+
+def _error_proteccion_no_disponible():
+    logger.warning("consultation_failed code=protection_unavailable")
+    return respuesta_error(
+        "proteccion_no_disponible",
+        "No se puede procesar la información protegida en este momento.",
+        503,
+    )
 
 
 def pagina_consulta(request):
@@ -26,10 +43,14 @@ def pagina_consulta(request):
         return HttpResponseForbidden("La cuenta no tiene acceso activo.")
     if not request.user.has_perm("consultas.use_consultas"):
         return HttpResponseForbidden("No tienes permiso para usar las consultas.")
-    identidad = _identidad_del_usuario(request.user)
+    try:
+        identidad = _identidad_del_usuario(request.user)
+        institucion = identidad.institution if identidad is not None else ""
+    except (EncryptionConfigurationError, EncryptedValueError):
+        return _error_proteccion_no_disponible()
     if identidad is None:
         return HttpResponseForbidden("No se encontró el perfil de identidad.")
-    if not identidad.institution.strip():
+    if not institucion.strip():
         return redirect("consultas:perfil")
     return render(request, "consultas/index.html")
 
@@ -79,14 +100,18 @@ def _error_de_acceso_api(request):
             "No tienes permiso para usar las consultas.",
             403,
         )
-    identidad = _identidad_del_usuario(request.user)
+    try:
+        identidad = _identidad_del_usuario(request.user)
+        institucion = identidad.institution if identidad is not None else ""
+    except (EncryptionConfigurationError, EncryptedValueError):
+        return _error_proteccion_no_disponible()
     if identidad is None:
         return respuesta_error(
             "identidad_no_disponible",
             "No se encontró el perfil de identidad.",
             403,
         )
-    if not identidad.institution.strip():
+    if not institucion.strip():
         return respuesta_error(
             "perfil_incompleto",
             "Completa tu institución antes de consultar.",
@@ -157,13 +182,18 @@ def api_consultas(request):
                 404,
             )
 
-        historial = list(
-            conversacion.messages.order_by("sequence").only(
-                "sequence",
-                "role",
-                "content",
+    try:
+        ensure_encryption_available()
+        if conversacion is not None:
+            historial = list(
+                conversacion.messages.order_by("sequence").only(
+                    "sequence",
+                    "role",
+                    "content",
+                )
             )
-        )
+    except (EncryptionConfigurationError, EncryptedValueError):
+        return _error_proteccion_no_disponible()
 
     mensajes = [
         {"role": mensaje.role, "content": mensaje.content}
@@ -203,33 +233,36 @@ def api_consultas(request):
     ahora = timezone.now()
     expiracion = ahora + timedelta(minutes=settings.CONVERSATION_TTL_MINUTES)
 
-    with transaction.atomic():
-        if conversacion is None:
-            conversacion = Conversation.objects.create(
-                owner=request.user,
-                expires_at=expiracion,
-            )
-            secuencia_inicial = 1
-        else:
-            secuencia_inicial = max(
-                (mensaje.sequence for mensaje in historial),
-                default=0,
-            ) + 1
-            conversacion.expires_at = expiracion
-            conversacion.save(update_fields=["expires_at", "updated_at"])
+    try:
+        with transaction.atomic():
+            if conversacion is None:
+                conversacion = Conversation.objects.create(
+                    owner=request.user,
+                    expires_at=expiracion,
+                )
+                secuencia_inicial = 1
+            else:
+                secuencia_inicial = max(
+                    (mensaje.sequence for mensaje in historial),
+                    default=0,
+                ) + 1
+                conversacion.expires_at = expiracion
+                conversacion.save(update_fields=["expires_at", "updated_at"])
 
-        Message.objects.create(
-            conversation=conversacion,
-            sequence=secuencia_inicial,
-            role=Message.Role.USER,
-            content=consulta,
-        )
-        Message.objects.create(
-            conversation=conversacion,
-            sequence=secuencia_inicial + 1,
-            role=Message.Role.ASSISTANT,
-            content=respuesta,
-        )
+            Message.objects.create(
+                conversation=conversacion,
+                sequence=secuencia_inicial,
+                role=Message.Role.USER,
+                content=consulta,
+            )
+            Message.objects.create(
+                conversation=conversacion,
+                sequence=secuencia_inicial + 1,
+                role=Message.Role.ASSISTANT,
+                content=respuesta,
+            )
+    except (EncryptionConfigurationError, EncryptedValueError):
+        return _error_proteccion_no_disponible()
 
     return JsonResponse(
         {

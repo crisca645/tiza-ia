@@ -48,6 +48,14 @@
 - Dejar HTTPS únicamente al servidor frontal sin configurar Django: descartado porque no cubriría la exigencia de configuración en Django ni cookies seguras.
 - Activar HSTS antes de confirmar HTTPS en el dominio: descartado porque el navegador puede recordar la política; HSTS se activa solo junto al interruptor de publicación verificada.
 
+## Revisión de la implementación
+
+- `consultas.services.encryption` centraliza el marcador `enc:v1:`, Fernet, MultiFernet, la clave activa y las anteriores de solo lectura.
+- `consultas.fields` cifra los valores no vacíos al escribir y los descifra al leer. Los valores vacíos de nombre e institución se mantienen vacíos porque no contienen información que proteger; el contenido de mensajes vacío continúa rechazado por las validaciones existentes.
+- `consultas/migrations/0004_encrypt_sensitive_data.py` amplía primero las columnas de perfil, protege los registros históricos en una operación atómica y después instala los campos cifrados. Las operaciones de ida y vuelta requieren una clave válida cuando existen datos que transformar.
+- `consultas/management/commands/rotate_encryption_keys.py` reescribe los tokens con la clave activa, falla sin modificar registros si la configuración es inválida y solo informa el total procesado.
+- Las vistas validan la disponibilidad criptográfica antes de invocar Gemini o guardar un turno; los errores de protección responden con un mensaje genérico y registran únicamente un código operativo.
+
 ## Fuentes consultadas
 
 - [Fernet y MultiFernet, documentación oficial de `cryptography`](https://cryptography.io/en/latest/fernet/) — cifrado autenticado, validación de tokens, generación y pérdida de claves, rotación con clave primaria y claves anteriores.

@@ -7,6 +7,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
 from consultas.models import ExternalIdentity
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 
 @override_settings(
@@ -23,7 +24,7 @@ from consultas.models import ExternalIdentity
     GEMINI_TIMEOUT_SECONDS=5,
     CONVERSATION_TTL_MINUTES=60,
 )
-class PruebasProvisionAdministrador(TestCase):
+class PruebasProvisionAdministrador(CryptoTestSettingsMixin, TestCase):
     def crear_identidad(self, subject):
         usuario = get_user_model().objects.create_user(
             username=f"usuario-{subject.replace('|', '-')}",

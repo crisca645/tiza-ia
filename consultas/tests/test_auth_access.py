@@ -6,10 +6,11 @@ from django.contrib.auth.models import Group
 from django.test import Client, TestCase
 
 from consultas.models import ExternalIdentity
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAIService
 
 
-class PruebasAccesoProtegido(TestCase):
+class PruebasAccesoProtegido(CryptoTestSettingsMixin, TestCase):
     def crear_usuario(self, nombre, activo=True, con_permiso=True, institucion="Escuela"):
         usuario = get_user_model().objects.create_user(
             username=nombre,

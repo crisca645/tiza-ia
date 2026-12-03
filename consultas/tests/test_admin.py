@@ -3,6 +3,7 @@ from django.contrib.auth.models import Group
 from django.test import Client, TestCase, override_settings
 
 from consultas.models import ExternalIdentity
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 
 @override_settings(
@@ -19,7 +20,7 @@ from consultas.models import ExternalIdentity
     GEMINI_TIMEOUT_SECONDS=5,
     CONVERSATION_TTL_MINUTES=60,
 )
-class PruebasAdministracionDeCuentas(TestCase):
+class PruebasAdministracionDeCuentas(CryptoTestSettingsMixin, TestCase):
     def crear_usuario(self, nombre, rol, es_staff=False, activo=True):
         usuario = get_user_model().objects.create_user(
             username=nombre,

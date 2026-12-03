@@ -21,6 +21,11 @@ from consultas.services.base import (
     Auth0ProviderError,
     Auth0StateError,
 )
+from consultas.services.encryption import (
+    EncryptedValueError,
+    EncryptionConfigurationError,
+    ensure_encryption_available,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +41,15 @@ def _issuer_configurado():
 
 def _respuesta_error(codigo, mensaje, estado):
     return JsonResponse({"error": codigo, "mensaje": mensaje}, status=estado)
+
+
+def _error_proteccion_no_disponible():
+    logger.warning("profile_failed code=protection_unavailable")
+    return _respuesta_error(
+        "proteccion_no_disponible",
+        "No se puede procesar la información protegida en este momento.",
+        503,
+    )
 
 
 def _identidad_verificada(token):
@@ -207,6 +221,8 @@ def perfil(request: HttpRequest):
             "No se encontró el perfil de identidad.",
             403,
         )
+    except (EncryptionConfigurationError, EncryptedValueError):
+        return _error_proteccion_no_disponible()
 
     if request.method == "GET":
         return render(request, "consultas/perfil.html", {"identidad": identidad})
@@ -234,6 +250,14 @@ def perfil(request: HttpRequest):
             400,
         )
 
+    try:
+        ensure_encryption_available()
+    except EncryptionConfigurationError:
+        return _error_proteccion_no_disponible()
+
     identidad.institution = institucion
-    identidad.save(update_fields=["institution", "updated_at"])
+    try:
+        identidad.save(update_fields=["institution", "updated_at"])
+    except (EncryptionConfigurationError, EncryptedValueError):
+        return _error_proteccion_no_disponible()
     return JsonResponse({"ok": True})

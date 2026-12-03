@@ -72,19 +72,30 @@ En PowerShell, desde la raíz del proyecto:
 $env:PYTHON_DOTENV_DISABLED = "1"
 $env:DJANGO_SECRET_KEY = "clave-django-sintetica-local"
 $env:DJANGO_DEBUG = "True"
+$env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,testserver"
 $env:DJANGO_HTTPS_ENABLED = "false"
-python manage.py test
+$env:AUTH0_DOMAIN = "auth0-prueba.example.test"
+$env:AUTH0_CLIENT_ID = "auth0-cliente-sintetico"
+$env:AUTH0_CLIENT_SECRET = "auth0-secreto-sintetico"
+$env:GEMINI_API_KEY = "gemini-clave-sintetica"
+$env:GEMINI_MODEL = "modelo-de-prueba"
+$env:GEMINI_TIMEOUT_SECONDS = "3"
+$env:CONVERSATION_TTL_MINUTES = "10"
+$env:ENCRYPTION_KEY = (& ".venv\Scripts\python.exe" -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
+$env:ENCRYPTION_OLD_KEYS = ""
+& ".venv\Scripts\python.exe" manage.py test
 ```
 
 Las pruebas relevantes son:
 
-- `consultas.tests.test_encryption`: cifrado autenticado, lectura/escritura, campos inválidos, clave ausente y rotación.
-- `consultas.tests.test_encryption_views`: respuesta para el propietario, denegación entre usuarios, error controlado sin clave, ausencia de llamada a Gemini y logs/mensajes sin datos sensibles.
-- `consultas.tests.test_encryption_migrations`: migración y reversión con claves sintéticas en una base temporal.
-- `consultas.tests.test_key_rotation`: nueva clave para cifrar y claves anteriores solo para descifrar.
+- `consultas.tests.test_encryption`: cifrado autenticado, alteración, ausencia de clave y rotación.
+- `consultas.tests.test_encrypted_fields`: contenido crudo ilegible, recuperación ORM, falla cerrada y límites de perfil.
+- `consultas.tests.test_encryption_views`: recuperación autorizada, error controlado sin clave y ausencia de datos sensibles en respuestas o registros.
+- `consultas.tests.test_encryption_migrations`: migración y reversión con claves sintéticas en la base temporal de Django, incluida la falla sin modificar datos cuando falta la clave.
+- `consultas.tests.test_key_rotation`: nueva clave para cifrar, claves anteriores solo para descifrar y salida agregada.
 - `consultas.tests.test_https_settings`: HTTP local con el interruptor apagado y redirección/HSTS/cookies seguras con el interruptor encendido.
 
-Cada prueba fija sus valores con `override_settings`; no depende del `.env` del equipo. Las pruebas inspeccionan la base directamente para confirmar que los campos contienen tokens y no cadenas centinela en claro, y verifican que las vistas autorizadas recuperan el texto íntegro.
+`PYTHON_DOTENV_DISABLED=1` impide cargar el `.env` local durante la validación. El comando usa valores sintéticos y una clave Fernet efímera; cada prueba fija sus propios valores con `override_settings`. Auth0 y Gemini se sustituyen por dobles o solicitudes simuladas: ninguna prueba contacta esos servicios. Las pruebas inspeccionan la base temporal directamente para confirmar que los campos contienen tokens y no cadenas centinela en claro, y verifican que las vistas autorizadas recuperan el texto íntegro.
 
 ## Límites conocidos
 

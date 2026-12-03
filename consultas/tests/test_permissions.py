@@ -6,6 +6,7 @@ from django.contrib.auth.models import Group
 from django.test import Client, TestCase, override_settings
 
 from consultas.models import ExternalIdentity
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAIService
 
 
@@ -23,7 +24,7 @@ from consultas.tests.fakes import FakeAIService
     GEMINI_TIMEOUT_SECONDS=5,
     CONVERSATION_TTL_MINUTES=60,
 )
-class PruebasPermisosPorRol(TestCase):
+class PruebasPermisosPorRol(CryptoTestSettingsMixin, TestCase):
     def crear_usuario(self, nombre, rol=None, activo=True, es_staff=False):
         usuario = get_user_model().objects.create_user(
             username=nombre,

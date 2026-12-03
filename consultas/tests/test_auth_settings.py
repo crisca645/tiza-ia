@@ -6,6 +6,8 @@ from pathlib import Path
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
+from consultas.tests.crypto_test_settings import nueva_clave_sintetica
+
 
 @override_settings(
     AUTH0_DOMAIN="auth0.test.local",
@@ -14,6 +16,9 @@ from django.test import SimpleTestCase, override_settings
     DEBUG=True,
     SESSION_COOKIE_SECURE=False,
     CSRF_COOKIE_SECURE=False,
+    ENCRYPTION_KEY=nueva_clave_sintetica(),
+    ENCRYPTION_OLD_KEYS=(),
+    DJANGO_HTTPS_ENABLED=False,
 )
 class PruebasConfiguracionAutenticacion(SimpleTestCase):
     def test_lee_configuracion_auth0_del_entorno_sintetico(self):
@@ -32,6 +37,9 @@ class PruebasConfiguracionAutenticacion(SimpleTestCase):
                 "GEMINI_MODEL": "modelo-configuracion-sintetico",
                 "GEMINI_TIMEOUT_SECONDS": "7",
                 "CONVERSATION_TTL_MINUTES": "13",
+                "ENCRYPTION_KEY": nueva_clave_sintetica(),
+                "ENCRYPTION_OLD_KEYS": "",
+                "DJANGO_HTTPS_ENABLED": "true",
             }
         )
         codigo = """

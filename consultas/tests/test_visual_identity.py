@@ -7,6 +7,7 @@ from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 
 from consultas.models import ExternalIdentity
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
 RAIZ_ESTATICOS = RAIZ_PROYECTO / "consultas" / "static" / "consultas"
@@ -56,8 +57,9 @@ class PruebasRecursosDeIdentidadVisual(SimpleTestCase):
                 )
 
 
-class PruebasPlantillaBase(TestCase):
+class PruebasPlantillaBase(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
+        super().setUp()
         usuario = get_user_model().objects.create_user(
             username="usuario-identidad-visual"
         )

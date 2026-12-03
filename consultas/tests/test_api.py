@@ -9,11 +9,13 @@ from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
 from consultas.models import Conversation, ExternalIdentity, Message
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 from consultas.tests.fakes import FakeAIService
 
 
-class PruebasAPIConsultas(TestCase):
+class PruebasAPIConsultas(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.cliente = Client()
         self.usuario = get_user_model().objects.create_user(
             username="usuario-prueba"

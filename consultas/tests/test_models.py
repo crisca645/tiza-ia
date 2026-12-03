@@ -7,10 +7,12 @@ from django.test import TestCase
 from django.utils import timezone
 
 from consultas.models import Conversation, Message
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 
-class PruebasConversation(TestCase):
+class PruebasConversation(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.usuario = get_user_model().objects.create_user(
             username="usuario-modelo-sintetico"
         )

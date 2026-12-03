@@ -20,6 +20,7 @@ No se agregan rutas públicas. Se conservan las rutas y formas de éxito existen
 ```
 
 - Un fallo de autenticidad/descifrado de un mensaje existente devuelve el mismo error seguro y no incluye el contenido ni los detalles de la clave.
+- La página de consulta (`GET /`) y las vistas de perfil que no puedan descifrar los datos devuelven un error `503` controlado; no renderizan tokens ni texto legado.
 - Ninguna respuesta JSON incorpora datos guardados de otra persona, tokens cifrados, claves, trazas o respuestas crudas del proveedor.
 
 ## Perfil

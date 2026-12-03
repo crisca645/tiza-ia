@@ -15,6 +15,15 @@ if not SECRET_KEY:
     )
 
 DEBUG = os.getenv("DJANGO_DEBUG", "true").strip().lower() in {"1", "true", "yes"}
+DJANGO_HTTPS_ENABLED = (
+    os.getenv("DJANGO_HTTPS_ENABLED", "false").strip().lower()
+    in {"1", "true", "yes", "on"}
+)
+if not DEBUG and not DJANGO_HTTPS_ENABLED:
+    raise ImproperlyConfigured(
+        "DJANGO_HTTPS_ENABLED debe estar habilitado cuando DJANGO_DEBUG=False."
+    )
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
@@ -80,14 +89,25 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
-SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SAMESITE = "Lax"
-CSRF_COOKIE_SECURE = not DEBUG
 CSRF_FAILURE_VIEW = "consultas.views.csrf_failure"
 
 AUTH0_DOMAIN = os.getenv("AUTH0_DOMAIN", "").strip()
 AUTH0_CLIENT_ID = os.getenv("AUTH0_CLIENT_ID", "").strip()
 AUTH0_CLIENT_SECRET = os.getenv("AUTH0_CLIENT_SECRET", "")
+
+ENCRYPTION_KEY = os.getenv("ENCRYPTION_KEY", "").strip()
+ENCRYPTION_OLD_KEYS = tuple(
+    clave.strip()
+    for clave in os.getenv("ENCRYPTION_OLD_KEYS", "").split(",")
+    if clave.strip()
+)
+SECURE_SSL_REDIRECT = DJANGO_HTTPS_ENABLED
+SECURE_HSTS_SECONDS = 31536000 if DJANGO_HTTPS_ENABLED else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+SESSION_COOKIE_SECURE = DJANGO_HTTPS_ENABLED
+CSRF_COOKIE_SECURE = DJANGO_HTTPS_ENABLED
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")

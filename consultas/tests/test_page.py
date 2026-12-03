@@ -5,10 +5,12 @@ from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from consultas.models import ExternalIdentity
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 
-class PruebasPaginaConsulta(TestCase):
+class PruebasPaginaConsulta(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
+        super().setUp()
         usuario = get_user_model().objects.create_user(username="usuario-pagina")
         usuario.set_unusable_password()
         usuario.save(update_fields=["password"])

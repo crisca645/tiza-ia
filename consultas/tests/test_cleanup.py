@@ -6,10 +6,12 @@ from django.test import TestCase
 from django.utils import timezone
 
 from consultas.models import Conversation, Message
+from consultas.tests.crypto_test_settings import CryptoTestSettingsMixin
 
 
-class PruebasLimpiezaDeConversaciones(TestCase):
+class PruebasLimpiezaDeConversaciones(CryptoTestSettingsMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.usuario = get_user_model().objects.create_user(
             username="usuario-limpieza-sintetico"
         )
