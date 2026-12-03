@@ -55,11 +55,11 @@ entrada vacía, fallo/timeout y aislamiento al usar otra sesión.
 
 ### Pruebas TDD de US1 — escribir antes de implementar
 
-- [ ] T006 [P] [US1] Escribir en `consultas/tests/test_models.py` pruebas para UUID y campos obligatorios de conversación/mensaje, contenido no vacío, roles `user`/`assistant`, relación, secuencia única y ordenada, marcas de tiempo y renovación de expiración según `data-model.md`.
-- [ ] T007 [P] [US1] Escribir en `consultas/tests/test_cleanup.py` pruebas para que la limpieza elimine conversaciones vencidas y sus mensajes relacionados, pero conserve conversaciones vigentes, según `data-model.md`.
-- [ ] T008 [P] [US1] Escribir en `consultas/tests/test_gemini_service.py` pruebas con HTTP mock para método POST, modelo y clave desde configuración, encabezado `x-goog-api-key`, timeout configurable, conversión del historial y respuestas fallidas; prohibir llamadas reales a Gemini.
-- [ ] T009 [P] [US1] Escribir en `consultas/tests/test_api.py` pruebas Django para `POST /api/consultas/`: éxito que persiste el turno y crea conversación, seguimiento con contexto aislado, entrada vacía sin llamar al servicio, sesión ajena/ID inválido, errores del proveedor, timeout y rechazo CSRF; usar el doble de `consultas/tests/fakes.py`.
-- [ ] T010 [P] [US1] Escribir en `consultas/tests/test_page.py` pruebas Django para que `GET /` sirva el formulario accesible, el aviso de no ingresar datos sensibles y la carga del JavaScript que consume el endpoint.
+- [X] T006 [P] [US1] Escribir en `consultas/tests/test_models.py` pruebas para UUID y campos obligatorios de conversación/mensaje, contenido no vacío, roles `user`/`assistant`, relación, secuencia única y ordenada, marcas de tiempo y renovación de expiración según `data-model.md`.
+- [X] T007 [P] [US1] Escribir en `consultas/tests/test_cleanup.py` pruebas para que la limpieza elimine conversaciones vencidas y sus mensajes relacionados, pero conserve conversaciones vigentes, según `data-model.md`.
+- [X] T008 [P] [US1] Escribir en `consultas/tests/test_gemini_service.py` pruebas con HTTP mock para método POST, modelo y clave desde configuración, encabezado `x-goog-api-key`, timeout configurable, conversión del historial y respuestas fallidas; prohibir llamadas reales a Gemini.
+- [X] T009 [P] [US1] Escribir en `consultas/tests/test_api.py` pruebas Django para `POST /api/consultas/`: éxito que persiste el turno y crea conversación, seguimiento con contexto aislado, entrada vacía sin llamar al servicio, sesión ajena/ID inválido, errores del proveedor, timeout y rechazo CSRF; usar el doble de `consultas/tests/fakes.py`.
+- [X] T010 [P] [US1] Escribir en `consultas/tests/test_page.py` pruebas Django para que `GET /` sirva el formulario accesible, el aviso de no ingresar datos sensibles y la carga del JavaScript que consume el endpoint.
 
 ### Implementación de US1 — después de las pruebas
 
