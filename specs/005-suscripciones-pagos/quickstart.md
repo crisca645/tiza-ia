@@ -116,3 +116,10 @@ Un túnel hace que el servidor local sea accesible desde Internet y puede expone
 - Limita el tiempo de exposición, valida cada firma y apaga el túnel al terminar.
 - No confíes en la IP de origen como sustituto de la firma.
 - Rota las credenciales sandbox si pudieron quedar expuestas.
+
+## Registro de validación manual (2026-12-04)
+- Credenciales públicas de pruebas de PayU en .env; migraciones 0005 y 0006 aplicadas con respaldo previo.
+- Inicio de pago: la app llega al checkout de pruebas de PayU; se omite responseUrl local porque el firewall de PayU devolvía 403.
+- Limitación: el checkout responde Invalid Sign incluso con el ejemplo oficial de la documentación, y la API responde Credenciales inválidas al PING. No se pudo completar un pago en el sandbox.
+- Confirmación simulada y firmada (state_pol=4): suscripción activada (un mes de vigencia) y consulta con IA permitida. La repetición de la confirmación la cubren las pruebas automáticas; no se probó en vivo.
+- Pendiente: pago de pruebas de punta a punta con credenciales válidas de PayU y validar los supuestos de research.md antes de producción.
