@@ -92,7 +92,7 @@
 ### Tareas manuales del usuario — ejecutar solo después de completar las tareas automatizadas
 
 - [ ] T021 MANUAL DEL USUARIO: Obtener del comercio las credenciales sandbox y configurar `PAYU_MERCHANT_ID`, `PAYU_ACCOUNT_ID`, `PAYU_API_KEY` y, si el comercio lo indica, `PAYU_CONFIRMATION_SECRET` en el `.env` local; resolver antes cualquier pendiente de T001 y no copiar las claves al código, Git, capturas ni mensajes.
-- [ ] T022 MANUAL DEL USUARIO: Respaldar la base de desarrollo y ejecutar las migraciones sobre `db.sqlite3` solo después de verificar las claves requeridas por la funcionalidad de cifrado existente y revisar `consultas/migrations/0005_payments.py` y `consultas/migrations/0006_externalidentity_email.py`.
+- [X] T022 MANUAL DEL USUARIO: Respaldar la base de desarrollo y ejecutar las migraciones sobre `db.sqlite3` solo después de verificar las claves requeridas por la funcionalidad de cifrado existente y revisar `consultas/migrations/0005_payments.py` y `consultas/migrations/0006_externalidentity_email.py`.
 - [ ] T023 MANUAL DEL USUARIO: Completar un pago de prueba en navegador con credenciales sandbox y verificar retorno/confirmación en un entorno accesible de forma segura; no apuntar la confirmación PayU a localhost. Si se considera un túnel público, seguir primero las advertencias de `specs/005-suscripciones-pagos/quickstart.md`; no realizar producción ni completar la prueba mientras sigan pendientes el IVA, los campos requeridos o el indicador sandbox.
 
 ## Dependencias y orden de ejecución
@@ -135,3 +135,8 @@
 - Todas las tareas usan checkbox sin marcar, identificador secuencial, etiqueta `[P]` solo cuando aplica y etiqueta `[US1]`, `[US2]` o `[US3]` únicamente dentro de fases de historia.
 - Las restricciones de campos se remiten a `data-model.md` y a sus campos `Entidad.campo`; no se duplican ni contradicen sus reglas.
 - No se instalarán dependencias, ejecutarán pruebas, migraciones, servidor ni pagos durante la generación de este archivo.
+
+## Notas de cierre (2026-12-04)
+- T021 parcial: se configuraron las credenciales públicas de pruebas de PayU; siguen sin resolverse los pendientes de T001, por eso no se marca.
+- T022 hecha: respaldo previo y migraciones 0005 y 0006 aplicadas.
+- T023 no realizada: el sandbox de PayU rechaza incluso el ejemplo oficial (Invalid Sign) y la API responde Credenciales inválidas; se validó la activación con la confirmación simulada y las pruebas automáticas.
