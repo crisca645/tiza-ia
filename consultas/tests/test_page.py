@@ -1,5 +1,7 @@
 from pathlib import Path
 from datetime import timedelta
+import shutil
+import subprocess
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -95,6 +97,31 @@ class PruebasPaginaConsulta(CryptoTestSettingsMixin, TestCase):
         codigo_javascript = ruta_javascript.read_text(encoding="utf-8")
         self.assertIn("fetch(", codigo_javascript)
         self.assertIn("/api/consultas/", codigo_javascript)
+
+    def test_renderizador_js_formatea_markdown_sin_interpretar_html(self):
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("Node.js no está disponible para probar el navegador.")
+
+        ruta_prueba = (
+            Path(__file__).resolve().parent
+            / "js"
+            / "test_app.js"
+        )
+        resultado = subprocess.run(
+            [node, str(ruta_prueba)],
+            cwd=Path(__file__).resolve().parents[2],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+
+        self.assertEqual(
+            resultado.returncode,
+            0,
+            msg=f"{resultado.stdout}\n{resultado.stderr}",
+        )
 
     def test_perfil_presenta_nombre_institucion_y_javascript_minimo(self):
         respuesta = self.client.get("/cuenta/perfil/")

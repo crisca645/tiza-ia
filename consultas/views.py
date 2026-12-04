@@ -59,8 +59,10 @@ def pagina_consulta(request):
     if not request.user.has_perm("consultas.use_consultas"):
         return HttpResponseForbidden("No tienes permiso para usar las consultas.")
     if not _tiene_suscripcion_vigente(request.user):
-        return HttpResponseForbidden(
-            "Necesitas una suscripción activa para usar las consultas."
+        return render(
+            request,
+            "consultas/suscripcion_requerida.html",
+            status=403,
         )
     try:
         identidad = _identidad_del_usuario(request.user)

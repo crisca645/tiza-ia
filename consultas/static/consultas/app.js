@@ -21,13 +21,113 @@
         estado.dataset.estado = estadoVisual;
     }
 
+    function agregarTextoConFormato(contenedor, contenido) {
+        const patron = /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
+        let posicion = 0;
+        let coincidencia;
+
+        while ((coincidencia = patron.exec(contenido)) !== null) {
+            if (coincidencia.index > posicion) {
+                contenedor.append(
+                    document.createTextNode(
+                        contenido.slice(posicion, coincidencia.index),
+                    ),
+                );
+            }
+
+            const esNegrita = coincidencia[1] !== undefined;
+            const elemento = document.createElement(esNegrita ? "strong" : "em");
+            elemento.textContent = esNegrita
+                ? coincidencia[1]
+                : coincidencia[2];
+            contenedor.append(elemento);
+            posicion = patron.lastIndex;
+        }
+
+        if (posicion < contenido.length) {
+            contenedor.append(
+                document.createTextNode(contenido.slice(posicion)),
+            );
+        }
+    }
+
+    function agregarMarkdownSeguro(contenedor, contenido) {
+        const lineas = contenido.replace(/\r\n?/g, "\n").split("\n");
+        let lineasParrafo = [];
+        let tipoLista = null;
+        let elementosLista = [];
+
+        function vaciarParrafo() {
+            if (lineasParrafo.length === 0) {
+                return;
+            }
+
+            const parrafo = document.createElement("p");
+            lineasParrafo.forEach((linea, indice) => {
+                if (indice > 0) {
+                    parrafo.append(document.createElement("br"));
+                }
+                agregarTextoConFormato(parrafo, linea);
+            });
+            contenedor.append(parrafo);
+            lineasParrafo = [];
+        }
+
+        function vaciarLista() {
+            if (tipoLista === null) {
+                return;
+            }
+
+            const lista = document.createElement(tipoLista);
+            for (const contenidoElemento of elementosLista) {
+                const elemento = document.createElement("li");
+                agregarTextoConFormato(elemento, contenidoElemento);
+                lista.append(elemento);
+            }
+            contenedor.append(lista);
+            tipoLista = null;
+            elementosLista = [];
+        }
+
+        for (const linea of lineas) {
+            const elementoLista = /^\s*(?:[-*]\s+|\d+\.\s+)(.*)$/.exec(
+                linea,
+            );
+            if (elementoLista) {
+                vaciarParrafo();
+                const tipoDetectado = /^\s*\d+\.\s+/.test(linea) ? "ol" : "ul";
+                if (tipoLista !== null && tipoLista !== tipoDetectado) {
+                    vaciarLista();
+                }
+                tipoLista = tipoDetectado;
+                elementosLista.push(elementoLista[1]);
+                continue;
+            }
+
+            vaciarLista();
+            if (linea.trim()) {
+                lineasParrafo.push(linea);
+            } else {
+                vaciarParrafo();
+            }
+        }
+
+        vaciarLista();
+        vaciarParrafo();
+    }
+
     function agregarMensaje(rol, contenido) {
         const elemento = document.createElement("li");
         const etiqueta = document.createElement("strong");
-        const texto = document.createElement("p");
+        const texto = document.createElement(rol === "user" ? "p" : "div");
 
         etiqueta.textContent = rol === "user" ? "Tu consulta" : "Respuesta";
-        texto.textContent = contenido;
+        if (rol === "user") {
+            texto.textContent = contenido;
+        } else {
+            texto.className = "respuesta-markdown";
+            agregarMarkdownSeguro(texto, contenido);
+        }
         elemento.append(etiqueta, texto);
         listaMensajes.append(elemento);
     }

@@ -218,3 +218,18 @@ class PruebasAccesoPorSuscripcion(CryptoTestSettingsMixin, TestCase):
         respuesta = cliente.get("/")
 
         self.assertEqual(respuesta.status_code, 403)
+        self.assertTemplateUsed(
+            respuesta,
+            "consultas/suscripcion_requerida.html",
+        )
+        self.assertTemplateUsed(respuesta, "consultas/base.html")
+        self.assertContains(
+            respuesta,
+            "Necesitas una suscripción activa para usar las consultas",
+            status_code=403,
+        )
+        self.assertContains(
+            respuesta,
+            'href="/suscripciones/"',
+            status_code=403,
+        )

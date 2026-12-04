@@ -1,0 +1,11 @@
+{% extends "consultas/base.html" %}
+
+{% block title %}Suscripción requerida | Tiza.ia{% endblock %}
+
+{% block content %}
+    <section class="tarjeta panel-perfil">
+        <h1>Suscripción requerida</h1>
+        <p>Necesitas una suscripción activa para usar las consultas.</p>
+        <a href="{% url 'consultas:planes' %}">Ver planes de suscripción</a>
+    </section>
+{% endblock %}

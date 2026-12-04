@@ -231,6 +231,17 @@ textarea {
     color: var(--color-verde-oscuro);
 }
 
+.lista-planes {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.tarjeta-plan {
+    padding: 1rem;
+    border: 1px solid var(--color-verde-claro);
+    border-radius: 0.75rem;
+}
+
 .campo {
     display: grid;
     gap: 0.5rem;
@@ -300,7 +311,7 @@ textarea {
     color: var(--color-texto-oscuro);
 }
 
-#mensajes li {
+#mensajes > li {
     min-width: 0;
     padding: 0.85rem;
     border-radius: 0.75rem;
@@ -309,7 +320,7 @@ textarea {
     overflow-wrap: anywhere;
 }
 
-#mensajes strong {
+#mensajes > li > strong {
     display: block;
     color: var(--color-verde-oscuro);
 }
@@ -318,6 +329,32 @@ textarea {
     margin: 0.35rem 0 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+#mensajes .respuesta-markdown p {
+    white-space: normal;
+}
+
+#mensajes .respuesta-markdown p:first-child {
+    margin-top: 0;
+}
+
+#mensajes .respuesta-markdown p:last-child {
+    margin-bottom: 0;
+}
+
+#mensajes .respuesta-markdown ul,
+#mensajes .respuesta-markdown ol {
+    margin: 0.5rem 0;
+    padding-left: 1.5rem;
+}
+
+#mensajes .respuesta-markdown li {
+    margin: 0.2rem 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
 }
 
 @media (max-width: 48rem) {

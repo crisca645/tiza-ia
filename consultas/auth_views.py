@@ -2,6 +2,7 @@ import hashlib
 import json
 import logging
 from collections.abc import Mapping
+from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model, login as auth_login, logout as auth_logout
 from django.contrib.auth.models import Group
@@ -10,6 +11,7 @@ from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from consultas.models import ExternalIdentity
@@ -37,6 +39,25 @@ def get_auth0_service():
 def _issuer_configurado():
     dominio = settings.AUTH0_DOMAIN.removeprefix("https://").rstrip("/")
     return f"https://{dominio}/"
+
+
+def _destino_interno(request, destino):
+    if not isinstance(destino, str) or not destino.startswith("/"):
+        return None
+
+    try:
+        partes = urlsplit(destino)
+    except ValueError:
+        return None
+    if partes.scheme or partes.netloc:
+        return None
+    if not url_has_allowed_host_and_scheme(
+        destino,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return None
+    return destino
 
 
 def _respuesta_error(codigo, mensaje, estado):
@@ -110,6 +131,12 @@ def _obtener_o_crear_identidad(claims):
 
 @require_GET
 def iniciar_sesion(request: HttpRequest):
+    destino = _destino_interno(request, request.GET.get("next"))
+    if destino is None:
+        request.session.pop("auth0_redirect_after_login", None)
+    else:
+        request.session["auth0_redirect_after_login"] = destino
+
     try:
         servicio = get_auth0_service()
         return servicio.authorize_redirect(
@@ -187,6 +214,12 @@ def callback_auth0(request: HttpRequest):
 
     auth_login(request, usuario)
     logger.info("auth_callback_succeeded")
+    destino = _destino_interno(
+        request,
+        request.session.pop("auth0_redirect_after_login", None),
+    )
+    if destino is not None:
+        return redirect(destino)
     if not identidad.institution.strip():
         return redirect("consultas:perfil")
     return redirect("consultas:inicio")

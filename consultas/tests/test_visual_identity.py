@@ -181,6 +181,14 @@ class PruebasPlantillaBase(CryptoTestSettingsMixin, TestCase):
         self.assertNotContains(respuesta, "Iniciar sesión")
         self.assertContains(respuesta, "perfil.js")
 
+    def test_tarjetas_de_planes_tienen_espaciado_entre_planes(self):
+        estilos = (RAIZ_ESTATICOS / "styles.css").read_text(encoding="utf-8")
+
+        self.assertRegex(
+            estilos,
+            r"\.lista-planes\s*\{[^}]*display:\s*grid;[^}]*gap:\s*1\.25rem;",
+        )
+
     def test_cabecera_muestra_solo_inicio_de_sesion_a_usuarios_anonimos(self):
         contenido = render_to_string(
             "consultas/base.html",

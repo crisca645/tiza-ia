@@ -34,9 +34,10 @@ class PruebasAutenticacionAuth0(CryptoTestSettingsMixin, TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def iniciar_sesion_externa(self, cliente=None):
+    def iniciar_sesion_externa(self, cliente=None, siguiente=None):
         cliente = cliente or self.client
-        respuesta_login = cliente.get("/login/")
+        parametros_login = {"next": siguiente} if siguiente is not None else {}
+        respuesta_login = cliente.get("/login/", parametros_login)
         parametros = parse_qs(urlparse(respuesta_login["Location"]).query)
         return cliente.get(
             "/callback/",
@@ -56,6 +57,24 @@ class PruebasAutenticacionAuth0(CryptoTestSettingsMixin, TestCase):
         self.assertFalse(usuario.has_usable_password())
         self.assertTrue(usuario.groups.filter(name="usuario_suscriptor").exists())
         self.assertIn("_auth_user_id", self.client.session)
+
+    def test_callback_regresa_a_la_pagina_interna_solicitada(self):
+        respuesta = self.iniciar_sesion_externa(siguiente="/suscripciones/")
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta["Location"], "/suscripciones/")
+
+    def test_callback_rechaza_destino_externo(self):
+        respuesta = self.iniciar_sesion_externa(
+            siguiente="https://destino-malicioso.synthetic.test/",
+        )
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta["Location"], "/cuenta/perfil/")
+        self.assertNotIn(
+            "destino-malicioso.synthetic.test",
+            respuesta["Location"],
+        )
 
     def test_callback_guarda_correo_de_auth0_en_identidad_protegida(self):
         self.fake_auth0.identity["email"] = "comprador-auth0@example.test"
