@@ -4,7 +4,7 @@ Plataforma web de **asesoría legal educativa con inteligencia artificial**. Un 
 
 Proyecto académico construido con **desarrollo guiado por especificaciones** (GitHub Spec Kit) y un agente de IA en la terminal. Las decisiones, planes y tareas de cada parte están en `specs/`.
 
-> **Estado (diciembre de 2026):** las cuatro épicas están implementadas y probadas en local. El pago de punta a punta con el sandbox de PayU **no se pudo completar** (ver [Limitaciones](#limitaciones-conocidas)). No está listo para producción ni para datos reales.
+> **Estado (diciembre de 2026):** las cuatro épicas están implementadas y probadas en local. El checkout real de PayU **no se pudo completar** con las credenciales públicas de pruebas (ver [Limitaciones](#limitaciones-conocidas)); el recorrido de pago completo se demuestra con una **pasarela simulada** solo para desarrollo (ver [Pago simulado](#pago-simulado-solo-desarrollo)). No está listo para producción ni para datos reales.
 
 ## Funcionalidades
 
@@ -83,6 +83,7 @@ python manage.py runserver
 | `ENCRYPTION_OLD_KEYS` | Claves anteriores, solo para descifrar tras una rotación |
 | `DJANGO_HTTPS_ENABLED` | Activa redirección a HTTPS, HSTS y cookies seguras (solo en despliegues con HTTPS) |
 | `PAYU_*` | Datos del comercio de PayU y modo de operación (`PAYU_ENV`, por defecto `sandbox`) |
+| `PAYMENT_SIMULATOR_ENABLED` | `true` activa la pasarela de pago simulada. Solo con `DJANGO_DEBUG=true`; si no, la aplicación no arranca |
 
 > **Guarda una copia de `ENCRYPTION_KEY` fuera del computador** (por ejemplo, en un administrador de contraseñas). Si se pierde, los datos cifrados con ella **no se pueden recuperar**.
 
@@ -109,7 +110,7 @@ Crear una aplicación de tipo **Regular Web Application** y registrar:
 python manage.py test
 ```
 
-Las pruebas fijan sus propios valores de configuración y no dependen del contenido de `.env`; no llaman a Gemini, Auth0 ni PayU. Al 4 de diciembre de 2026 pasaban 163 pruebas.
+Las pruebas fijan sus propios valores de configuración y no dependen del contenido de `.env`; no llaman a Gemini, Auth0 ni PayU. Al 8 de diciembre de 2026 pasaban 176 pruebas.
 
 ## Comandos de gestión
 
@@ -122,6 +123,12 @@ Las pruebas fijan sus propios valores de configuración y no dependen del conten
 
 Cada comando se explica con más detalle en el `quickstart.md` de su épica.
 
+## Pago simulado (solo desarrollo)
+
+Para probar el recorrido completo sin PayU, define `PAYMENT_SIMULATOR_ENABLED=true` en `.env` (con `DJANGO_DEBUG=true`) y reinicia el servidor. Al elegir un plan, la aplicación muestra una página marcada como **SIMULACIÓN** con tres botones: pago aprobado, rechazado o expirado.
+
+La simulación **no contacta a PayU ni cobra dinero**. Genera una confirmación firmada y la procesa con el mismo código de verificación que usa la confirmación real (firma, monto, moneda, idempotencia), de modo que el recorrido plan → pago → confirmación → suscripción es el real. Solo puede afectar a intentos creados por el propio simulador (referencia `SIM-…`), nunca a un pago real de PayU, y está desactivado por defecto.
+
 ## Seguridad y datos
 
 - Las claves y los secretos solo se leen de variables de entorno; no hay ninguna en el código ni en el historial de Git.
@@ -132,7 +139,7 @@ Cada comando se explica con más detalle en el `quickstart.md` de su épica.
 
 ## Limitaciones conocidas
 
-- **PayU, sin prueba de pago completa.** El checkout del sandbox respondió `Invalid Sign` incluso con el ejemplo oficial de la documentación, y la API respondió `Credenciales inválidas` con las credenciales públicas de pruebas. Lo que sí se validó: la activación de la suscripción con una confirmación simulada y firmada, y las pruebas automáticas de firma, monto, duplicados y acceso. Hay seis supuestos por validar con PayU antes de producción (secreto de firma de la confirmación, estado de cancelación, IVA, datos obligatorios del comprador, indicador sandbox y URL de producción). Registro detallado en `specs/005-suscripciones-pagos/`.
+- **PayU, sin prueba de pago real.** El checkout del sandbox respondió `Invalid Sign` incluso con el ejemplo oficial de la documentación, y la API respondió `Credenciales inválidas` con las credenciales públicas de pruebas, por lo que parece un problema de esas credenciales y no del código. El formulario firma con SHA256 simple (coincide con el ejemplo oficial); un pago real requiere una cuenta propia de PayU. Lo que sí se validó: el recorrido completo con la pasarela simulada, la activación de la suscripción con una confirmación firmada, y las pruebas automáticas de firma, monto, duplicados y acceso. Hay seis supuestos por validar con PayU antes de producción (secreto de firma de la confirmación, estado de cancelación, IVA, datos obligatorios del comprador, indicador sandbox y URL de producción). Registro detallado en `specs/005-suscripciones-pagos/`.
 - **URL de retorno local.** El firewall de PayU rechazaba una `responseUrl` en `127.0.0.1`, así que en local el formulario la omite y el usuario vuelve a Tiza.ia manualmente.
 - **Confirmaciones de PayU en local.** PayU no puede llamar a un equipo local; por eso se prueban con el comando `simular_confirmacion_payu`.
 - **Producción.** No desplegar con datos reales mientras no estén resueltos los puntos de PayU, HTTPS y la gestión de claves.

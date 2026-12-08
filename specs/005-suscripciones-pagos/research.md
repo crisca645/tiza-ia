@@ -3,6 +3,12 @@
 **Fecha de consulta**: 2026-12-03  
 **Ámbito**: documentación oficial de PayU LATAM. Las referencias enlazadas se consultaron en esa fecha; los endpoints y las credenciales se describen solo cuando aparecen explícitamente en la documentación.
 
+## Actualización (2026-12-08): firma y pasarela simulada
+
+- **Firma saliente**: el formulario ahora usa SHA256 simple con `algorithmSignature=SHA256`, en lugar de HMAC-SHA256. Se comprobó contra el ejemplo oficial de PayU (`4Vj8eK4rloUd272L48hsrarnUA~508029~TestPayU~20000~COP` produce MD5 `7ee7cf80…` y SHA256 `af3899a2…`); el HMAC da otro valor.
+- **Firma entrante**: se acepta MD5 simple (32 hex) o SHA256 simple (64 hex), además de HMAC-SHA256 con el secreto configurado.
+- **Resultado**: el checkout del sandbox con las credenciales públicas siguió respondiendo `Invalid Sign` y la API `Credenciales inválidas`; se atribuye a esas credenciales. Para demostrar el recorrido completo se agregó una pasarela simulada solo para desarrollo (`consultas/services/simulador_pago.py`). Los textos de este documento que mencionan HMAC como decisión de firma saliente quedan superados por esta actualización.
+
 ## Decisiones técnicas
 
 ### 1. Modalidad de pago: WebCheckout hospedado por PayU

@@ -95,6 +95,15 @@ Esta alternativa evita exponer el equipo a Internet y no necesita que PayU alcan
 
 La base de desarrollo no se migró ni se usó durante la implementación. No ejecutes una migración sobre ella para probar el comando sin respaldo y autorización explícita.
 
+## Recorrido completo con la pasarela simulada (2026-12-08)
+
+1. Añade `PAYMENT_SIMULATOR_ENABLED=true` a `.env` (requiere `DJANGO_DEBUG=true`) y reinicia el servidor.
+2. Entra a `/suscripciones/`, elige un plan y verás la página **SIMULACIÓN de pago**.
+3. Pulsa *Simular pago aprobado*, *rechazado* o *expirado*. El resultado se guarda con la misma lógica de confirmación firmada que usa PayU y se muestra en la página de resultado.
+4. Tras un pago aprobado, la suscripción queda activa y las consultas funcionan.
+
+Las pruebas automáticas (`consultas/tests/test_payment_simulator.py`) cubren aprobación, rechazo, expiración, doble uso, usuario ajeno, intentos reales y el simulador desactivado o sin `DEBUG`.
+
 ## Decisiones aún por validar antes de producción
 
 La implementación sigue supuestos indicados por el usuario: `PAYU_CONFIRMATION_SECRET` (o `PAYU_API_KEY` como fallback) para HMAC; solo `state_pol=4` aprueba; `6` rechaza y `5` expira; otros estados quedan pendientes; precios finales con `tax=0` y `taxReturnBase=0`; checkout recibe solo nombre y correo Auth0; sandbox usa `test=1`. PayU no aclara todos estos puntos para la cuenta del comercio. También debe verificarse la URL de producción con el comercio; en producción se requiere configurarla expresamente en `PAYU_PRODUCTION_URL`. Véase [research.md](research.md).
