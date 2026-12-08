@@ -35,6 +35,39 @@
                 role="status"
                 aria-live="polite"
             ></p>
+
+            <nav class="consultas-anteriores" aria-labelledby="titulo-anteriores">
+                <div class="consultas-anteriores-cabecera">
+                    <h2 id="titulo-anteriores">Mis consultas</h2>
+                    <a class="boton-secundario" href="{% url 'consultas:inicio' %}">Nueva consulta</a>
+                </div>
+                {% if conversaciones %}
+                    <ul class="lista-consultas">
+                        {% for conversacion in conversaciones %}
+                            <li{% if conversacion.actual %} class="consulta-actual"{% endif %}>
+                                <a
+                                    href="{% url 'consultas:inicio' %}?c={{ conversacion.id }}"
+                                    {% if conversacion.actual %}aria-current="true"{% endif %}
+                                >{{ conversacion.titulo }}</a>
+                                <small>{{ conversacion.actualizada|date:"d/m/Y H:i" }}</small>
+                                <details class="eliminar-consulta">
+                                    <summary>Eliminar</summary>
+                                    <form
+                                        action="{% url 'consultas:eliminar_conversacion' conversacion.id %}"
+                                        method="post"
+                                    >
+                                        {% csrf_token %}
+                                        <p>Se borrará esta consulta y sus respuestas. No se puede deshacer.</p>
+                                        <button type="submit" class="boton-peligro">Confirmar eliminación</button>
+                                    </form>
+                                </details>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="sin-consultas">Todavía no tienes consultas guardadas.</p>
+                {% endif %}
+            </nav>
         </section>
 
         <aside
@@ -47,5 +80,8 @@
                 Aún no hay mensajes en esta conversación
             </p>
         </aside>
+        {% if datos_conversacion %}
+            {{ datos_conversacion|json_script:"datos-conversacion" }}
+        {% endif %}
     </div>
 {% endblock %}

@@ -10,7 +10,7 @@ Proyecto académico construido con **desarrollo guiado por especificaciones** (G
 
 | Parte | Qué hace | Carpeta de especificación |
 |---|---|---|
-| Consultas con IA | Envía la consulta a la API de Gemini y muestra la respuesta; cada conversación conserva su propio contexto | `specs/001-consultas-ia/` |
+| Consultas con IA | Envía la consulta a la API de Gemini y muestra la respuesta; cada conversación conserva su propio contexto; el historial se guarda 90 días y cada persona puede reabrir o eliminar sus consultas | `specs/001-consultas-ia/` |
 | Épica 1: usuarios | Inicio y cierre de sesión con Auth0 (OpenID Connect), roles de suscriptor y administrador, cada usuario ve solo sus conversaciones | `specs/002-user-auth-access/` |
 | Épica 2: interfaz | Identidad visual de Tiza.ia (paleta verde, Poppins y DM Sans, logo), diseño adaptable a celular | `specs/003-identidad-visual-interfaz/` |
 | Épica 3: cifrado | Cifrado de mensajes y datos del perfil en la base de datos (Fernet/MultiFernet), migración reversible, rotación de claves, HTTPS configurable | `specs/004-proteccion-criptografica/` |
@@ -77,7 +77,7 @@ python manage.py runserver
 | `GEMINI_API_KEY` | Llave de la API de Gemini (se crea en Google AI Studio) |
 | `GEMINI_MODEL` | Código de un modelo de Gemini estable y disponible para tu cuenta; comprueba que el del ejemplo siga disponible |
 | `GEMINI_TIMEOUT_SECONDS` | Tiempo máximo de espera a la IA |
-| `CONVERSATION_TTL_MINUTES` | Minutos de inactividad antes de que una conversación expire |
+| `CONVERSATION_TTL_MINUTES` | Minutos que se conserva una consulta sin actividad antes de eliminarse (por defecto 129600, es decir 90 días) |
 | `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` | Datos de tu aplicación en Auth0. El dominio va sin `https://` ni barra final |
 | `ENCRYPTION_KEY` | Clave de cifrado de los datos. Generar con `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
 | `ENCRYPTION_OLD_KEYS` | Claves anteriores, solo para descifrar tras una rotación |

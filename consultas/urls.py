@@ -32,4 +32,9 @@ urlpatterns = [
     ),
     path("", views.pagina_consulta, name="inicio"),
     path("api/consultas/", views.api_consultas, name="api_consultas"),
+    path(
+        "consultas/<uuid:conversation_id>/eliminar/",
+        views.eliminar_conversacion,
+        name="eliminar_conversacion",
+    ),
 ]

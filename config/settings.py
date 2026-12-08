@@ -113,7 +113,8 @@ CSRF_COOKIE_SECURE = DJANGO_HTTPS_ENABLED
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "30"))
-CONVERSATION_TTL_MINUTES = int(os.getenv("CONVERSATION_TTL_MINUTES", "60"))
+# Minutos que se conserva una conversación sin actividad (por defecto 90 días).
+CONVERSATION_TTL_MINUTES = int(os.getenv("CONVERSATION_TTL_MINUTES", "129600"))
 
 PAYU_ENV = os.getenv("PAYU_ENV", "sandbox").strip().lower()
 PAYU_MERCHANT_ID = os.getenv("PAYU_MERCHANT_ID", "").strip()

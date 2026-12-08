@@ -150,6 +150,38 @@
         listaMensajes.append(elemento);
     }
 
+    function cargarConversacionGuardada() {
+        const origen = document.querySelector("#datos-conversacion");
+        if (!origen) {
+            return;
+        }
+        let datos;
+        try {
+            datos = JSON.parse(origen.textContent);
+        } catch {
+            return;
+        }
+        if (
+            !datos ||
+            typeof datos.id !== "string" ||
+            !Array.isArray(datos.mensajes)
+        ) {
+            return;
+        }
+        identificadorConversacion = datos.id;
+        for (const mensaje of datos.mensajes) {
+            if (
+                mensaje &&
+                (mensaje.rol === "user" || mensaje.rol === "assistant") &&
+                typeof mensaje.contenido === "string"
+            ) {
+                agregarMensaje(mensaje.rol, mensaje.contenido);
+            }
+        }
+    }
+
+    cargarConversacionGuardada();
+
     formulario.addEventListener("submit", async (evento) => {
         evento.preventDefault();
         const consulta = campoConsulta.value;

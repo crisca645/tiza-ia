@@ -284,6 +284,8 @@ textarea {
 .panel-consulta {
     position: sticky;
     top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
 }
 
 .panel-historial {
@@ -459,6 +461,101 @@ textarea {
     color: inherit;
 }
 
+/* ---------- Consultas anteriores ---------- */
+
+.consultas-anteriores {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--borde-suave);
+}
+
+.consultas-anteriores-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.consultas-anteriores-cabecera h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.boton-secundario {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--color-verde-principal);
+    border-radius: var(--radio);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.boton-secundario:hover {
+    background: var(--fondo-suave);
+}
+
+.lista-consultas {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-consultas li {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.55rem 0.7rem;
+    border-left: 0.2rem solid transparent;
+    border-radius: 0.25rem;
+}
+
+.lista-consultas li:hover {
+    background: var(--fondo-suave);
+}
+
+.lista-consultas .consulta-actual {
+    border-left-color: var(--color-verde-principal);
+    background: var(--fondo-suave);
+}
+
+.lista-consultas a {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.lista-consultas small {
+    color: var(--texto-secundario);
+}
+
+.eliminar-consulta summary {
+    width: fit-content;
+    color: var(--texto-secundario);
+    font-size: 0.825rem;
+    cursor: pointer;
+}
+
+.eliminar-consulta p {
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+}
+
+.boton-peligro {
+    min-height: 2.25rem;
+    padding: 0.3rem 0.8rem;
+    background: var(--color-verde-oscuro);
+    font-size: 0.875rem;
+}
+
+.sin-consultas {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 0.925rem;
+}
+
 /* ---------- Perfil, mensajes y avisos ---------- */
 
 .panel-perfil {
@@ -598,6 +695,8 @@ textarea {
 
     .panel-consulta {
         position: static;
+        max-height: none;
+        overflow-y: visible;
     }
 }
 

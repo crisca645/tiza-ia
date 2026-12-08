@@ -6,7 +6,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
-from django.http import HttpResponseForbidden, JsonResponse
+from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -73,7 +73,98 @@ def pagina_consulta(request):
         return HttpResponseForbidden("No se encontró el perfil de identidad.")
     if not institucion.strip():
         return redirect("consultas:perfil")
-    return render(request, "consultas/index.html")
+    try:
+        contexto = _contexto_historial(request)
+    except (EncryptionConfigurationError, EncryptedValueError):
+        return _error_proteccion_no_disponible()
+    return render(request, "consultas/index.html", contexto)
+
+
+LIMITE_HISTORIAL = 30
+LARGO_TITULO = 70
+
+
+def _titulo_de_consulta(texto):
+    titulo = " ".join(texto.split())
+    if len(titulo) > LARGO_TITULO:
+        titulo = titulo[: LARGO_TITULO - 1].rstrip() + "…"
+    return titulo or "Consulta sin título"
+
+
+def _contexto_historial(request):
+    """Conversaciones vigentes de la persona y, si se pidió, una abierta."""
+    ahora = timezone.now()
+    propias = Conversation.objects.filter(
+        owner=request.user,
+        expires_at__gt=ahora,
+    )
+    conversaciones = list(propias.order_by("-updated_at")[:LIMITE_HISTORIAL])
+
+    abierta = None
+    solicitada = request.GET.get("c", "")
+    if solicitada:
+        try:
+            identificador = uuid.UUID(solicitada)
+        except (ValueError, TypeError):
+            identificador = None
+        if identificador is not None:
+            abierta = propias.filter(pk=identificador).first()
+
+    primeras = {
+        mensaje.conversation_id: mensaje
+        for mensaje in Message.objects.filter(
+            conversation__in=conversaciones,
+            sequence=1,
+        )
+    }
+    items = [
+        {
+            "id": conversacion.id,
+            "titulo": _titulo_de_consulta(
+                primeras[conversacion.id].content
+                if conversacion.id in primeras
+                else ""
+            ),
+            "actualizada": conversacion.updated_at,
+            "actual": abierta is not None and conversacion.id == abierta.id,
+        }
+        for conversacion in conversaciones
+    ]
+
+    datos_conversacion = None
+    if abierta is not None:
+        datos_conversacion = {
+            "id": str(abierta.id),
+            "mensajes": [
+                {
+                    "rol": mensaje.role,
+                    "contenido": mensaje.content,
+                }
+                for mensaje in abierta.messages.order_by("sequence")
+            ],
+        }
+    return {
+        "conversaciones": items,
+        "datos_conversacion": datos_conversacion,
+    }
+
+
+@require_POST
+def eliminar_conversacion(request, conversation_id):
+    if not request.user.is_authenticated:
+        return redirect_to_login(
+            reverse("consultas:inicio"),
+            login_url=reverse("consultas:login"),
+        )
+    if not request.user.is_active:
+        return HttpResponseForbidden("La cuenta no tiene acceso activo.")
+    eliminadas, _ = Conversation.objects.filter(
+        pk=conversation_id,
+        owner=request.user,
+    ).delete()
+    if not eliminadas:
+        raise Http404("La conversación no existe.")
+    return redirect("consultas:inicio")
 
 
 def get_ai_service():

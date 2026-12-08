@@ -169,7 +169,108 @@ async function comprobarRenderizado() {
     assert.ok(!etiquetas.includes("img"));
 }
 
-comprobarRenderizado().catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-});
+async function comprobarConversacionGuardada() {
+    const campo = new ElementoFalso("textarea");
+    campo.value = "Nueva pregunta";
+    const token = new ElementoFalso("input");
+    token.value = "csrf-sintetico";
+    const boton = new ElementoFalso("button");
+    const formulario = new ElementoFalso("form");
+    formulario.querySelector = (selector) =>
+        ({
+            '[name="consulta"]': campo,
+            'input[name="csrfmiddlewaretoken"]': token,
+            'button[type="submit"]': boton,
+        })[selector];
+    const estado = new ElementoFalso("p");
+    const lista = new ElementoFalso("ol");
+    const origen = new ElementoFalso("script");
+    origen.textContent = JSON.stringify({
+        id: "conversacion-guardada",
+        mensajes: [
+            { rol: "user", contenido: "Pregunta guardada" },
+            { rol: "assistant", contenido: "Respuesta **guardada**" },
+            { rol: "system", contenido: "Se ignora" },
+            { rol: "user", contenido: 42 },
+        ],
+    });
+
+    const documento = {
+        querySelector(selector) {
+            return {
+                "#formulario-consulta": formulario,
+                "#estado": estado,
+                "#mensajes": lista,
+                "#datos-conversacion": origen,
+            }[selector];
+        },
+        createElement: (etiqueta) => new ElementoFalso(etiqueta.toLowerCase()),
+        createTextNode: (texto) => new ElementoFalso("#text", 3, String(texto)),
+    };
+    const peticiones = [];
+    const archivoApp = path.resolve(
+        __dirname, "..", "..", "static", "consultas", "app.js",
+    );
+    const contexto = {
+        document: documento,
+        window: { setTimeout: () => 1, clearTimeout() {} },
+        fetch: async (_url, opciones) => {
+            peticiones.push(JSON.parse(opciones.body));
+            return {
+                ok: true,
+                async json() {
+                    return { conversation_id: "conversacion-guardada", respuesta: "Otra" };
+                },
+            };
+        },
+    };
+
+    vm.runInNewContext(fs.readFileSync(archivoApp, "utf8"), contexto, {
+        filename: archivoApp,
+    });
+
+    assert.equal(lista.children.length, 2);
+    assert.equal(lista.children[0].children[1].textContent, "Pregunta guardada");
+    assert.equal(lista.children[1].children[1].textContent, "Respuesta guardada");
+
+    await formulario.manejadores.submit({ preventDefault() {} });
+    assert.equal(peticiones[0].conversation_id, "conversacion-guardada");
+}
+
+async function comprobarDatosGuardadosInvalidos() {
+    const campo = new ElementoFalso("textarea");
+    const formulario = new ElementoFalso("form");
+    formulario.querySelector = (selector) =>
+        ({ '[name="consulta"]': campo })[selector];
+    const lista = new ElementoFalso("ol");
+    const origen = new ElementoFalso("script");
+    origen.textContent = "esto no es json";
+    const documento = {
+        querySelector: (selector) =>
+            ({
+                "#formulario-consulta": formulario,
+                "#estado": new ElementoFalso("p"),
+                "#mensajes": lista,
+                "#datos-conversacion": origen,
+            })[selector],
+        createElement: (etiqueta) => new ElementoFalso(etiqueta.toLowerCase()),
+        createTextNode: (texto) => new ElementoFalso("#text", 3, String(texto)),
+    };
+    const archivoApp = path.resolve(
+        __dirname, "..", "..", "static", "consultas", "app.js",
+    );
+    vm.runInNewContext(
+        fs.readFileSync(archivoApp, "utf8"),
+        { document: documento, window: { setTimeout: () => 1, clearTimeout() {} } },
+        { filename: archivoApp },
+    );
+    assert.equal(lista.children.length, 0);
+}
+
+comprobarRenderizado()
+    .then(comprobarConversacionGuardada)
+    .then(comprobarDatosGuardadosInvalidos)
+    .catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
+    });
