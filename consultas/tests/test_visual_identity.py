@@ -33,10 +33,10 @@ class PruebasRecursosDeIdentidadVisual(SimpleTestCase):
         estilos = hoja.read_text(encoding="utf-8")
 
         for variable, color in (
-            ("--color-verde-principal", "#0F7B63"),
-            ("--color-verde-oscuro", "#17382A"),
-            ("--color-verde-claro", "#9CC9B9"),
-            ("--color-dorado", "#F2C14E"),
+            ("--color-bosque", "#0F3028"),
+            ("--color-salvia", "#5E8067"),
+            ("--color-marfil", "#F4EEDC"),
+            ("--color-carbon", "#2E2E2E"),
             ("--color-blanco", "#FFFFFF"),
         ):
             with self.subTest(variable=variable):

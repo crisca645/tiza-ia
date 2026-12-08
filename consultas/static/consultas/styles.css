@@ -15,16 +15,17 @@
 }
 
 :root {
-    --color-verde-principal: #0F7B63;
-    --color-verde-oscuro: #17382A;
-    --color-verde-claro: #9CC9B9;
-    --color-dorado: #F2C14E;
+    --color-bosque: #0F3028;
+    --color-salvia: #5E8067;
+    --color-marfil: #F4EEDC;
+    --color-carbon: #2E2E2E;
     --color-blanco: #FFFFFF;
-    --color-texto-oscuro: #17382A;
-    --fondo-pagina: color-mix(in srgb, var(--color-verde-claro) 14%, var(--color-blanco));
-    --fondo-suave: color-mix(in srgb, var(--color-verde-claro) 22%, var(--color-blanco));
-    --borde-suave: color-mix(in srgb, var(--color-verde-claro) 65%, var(--color-blanco));
-    --texto-secundario: color-mix(in srgb, var(--color-texto-oscuro) 72%, var(--color-blanco));
+    --color-salvia-claro: color-mix(in srgb, var(--color-salvia) 45%, var(--color-marfil));
+    --color-marfil-oscuro: color-mix(in srgb, var(--color-marfil) 82%, var(--color-carbon));
+    --fondo-pagina: color-mix(in srgb, var(--color-marfil) 70%, var(--color-blanco));
+    --fondo-suave: color-mix(in srgb, var(--color-marfil) 85%, var(--color-blanco));
+    --borde-suave: color-mix(in srgb, var(--color-salvia) 35%, var(--color-marfil));
+    --texto-secundario: color-mix(in srgb, var(--color-carbon) 75%, var(--color-blanco));
     --radio: 0.5rem;
     --fuente-titulos: "Poppins", "Arial", sans-serif;
     --fuente-texto: "DM Sans", "Segoe UI", sans-serif;
@@ -45,7 +46,7 @@ body {
     min-height: 100vh;
     margin: 0;
     background: var(--fondo-pagina);
-    color: var(--color-texto-oscuro);
+    color: var(--color-carbon);
     font-family: var(--fuente-texto);
     font-size: 1rem;
     line-height: 1.6;
@@ -58,6 +59,7 @@ h4,
 h5,
 h6 {
     margin-top: 0;
+    color: var(--color-bosque);
     font-family: var(--fuente-titulos);
     font-weight: 600;
     line-height: 1.25;
@@ -73,12 +75,12 @@ h2 {
 }
 
 a {
-    color: var(--color-verde-principal);
+    color: var(--color-bosque);
     text-underline-offset: 0.18em;
 }
 
 a:hover {
-    color: var(--color-verde-oscuro);
+    color: var(--color-bosque);
 }
 
 button,
@@ -93,7 +95,7 @@ button {
     padding: 0.6rem 1.15rem;
     border: 0;
     border-radius: var(--radio);
-    background: var(--color-verde-principal);
+    background: var(--color-bosque);
     color: var(--color-blanco);
     font-weight: 600;
     cursor: pointer;
@@ -101,12 +103,12 @@ button {
 }
 
 button:hover:not(:disabled) {
-    background: #0B654F;
+    background: color-mix(in srgb, var(--color-bosque) 80%, var(--color-salvia));
 }
 
 button:disabled {
-    background: var(--color-verde-claro);
-    color: var(--color-texto-oscuro);
+    background: var(--color-salvia-claro);
+    color: var(--color-carbon);
     cursor: not-allowed;
 }
 
@@ -120,16 +122,16 @@ select {
     width: 100%;
     min-height: 2.75rem;
     padding: 0.65rem 0.8rem;
-    border: 1px solid var(--color-verde-claro);
+    border: 1px solid var(--color-salvia-claro);
     border-radius: var(--radio);
     background: var(--color-blanco);
-    color: var(--color-texto-oscuro);
+    color: var(--color-carbon);
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-    border-color: var(--color-verde-principal);
+    border-color: var(--color-bosque);
 }
 
 textarea {
@@ -138,15 +140,15 @@ textarea {
 }
 
 :focus-visible {
-    outline: 3px solid var(--color-verde-principal);
+    outline: 3px solid var(--color-bosque);
     outline-offset: 2px;
 }
 
 /* ---------- Cabecera ---------- */
 
 .cabecera {
-    border-bottom: 3px solid var(--color-dorado);
-    background: var(--color-verde-oscuro);
+    border-bottom: 3px solid var(--color-salvia);
+    background: var(--color-bosque);
     color: var(--color-blanco);
 }
 
@@ -161,7 +163,7 @@ textarea {
 }
 
 .cabecera :focus-visible {
-    outline-color: var(--color-dorado);
+    outline-color: var(--color-salvia-claro);
 }
 
 .marca {
@@ -210,7 +212,7 @@ textarea {
 .navegacion a {
     padding: 0.45rem 0.8rem;
     border-bottom: 2px solid transparent;
-    color: var(--color-verde-claro);
+    color: var(--color-salvia-claro);
     font-weight: 500;
     text-decoration: none;
 }
@@ -220,7 +222,7 @@ textarea {
 }
 
 .navegacion a[aria-current="page"] {
-    border-bottom-color: var(--color-dorado);
+    border-bottom-color: var(--color-salvia);
     color: var(--color-blanco);
 }
 
@@ -231,7 +233,7 @@ textarea {
 .navegacion button {
     min-height: 2.25rem;
     padding: 0.35rem 0.9rem;
-    border: 1px solid var(--color-verde-claro);
+    border: 1px solid var(--color-salvia-claro);
     background: transparent;
     color: var(--color-blanco);
     font-weight: 500;
@@ -239,7 +241,7 @@ textarea {
 
 .navegacion button:hover:not(:disabled) {
     background: var(--color-blanco);
-    color: var(--color-verde-oscuro);
+    color: var(--color-bosque);
 }
 
 /* ---------- Estructura ---------- */
@@ -255,16 +257,16 @@ textarea {
     border: 1px solid var(--borde-suave);
     border-radius: var(--radio);
     background: var(--color-blanco);
-    color: var(--color-texto-oscuro);
-    box-shadow: 0 1px 2px rgb(23 56 42 / 8%);
+    color: var(--color-carbon);
+    box-shadow: 0 1px 2px rgb(15 48 40 / 8%);
 }
 
 .tarjeta a {
-    color: var(--color-verde-principal);
+    color: var(--color-bosque);
 }
 
 .tarjeta a:hover {
-    color: var(--color-verde-oscuro);
+    color: var(--color-bosque);
 }
 
 /* ---------- Consultas ---------- */
@@ -310,10 +312,10 @@ textarea {
 .aviso-privacidad {
     margin: 0 0 1.25rem;
     padding: 0.7rem 0.9rem;
-    border-left: 0.25rem solid var(--color-dorado);
+    border-left: 0.25rem solid var(--color-salvia);
     border-radius: 0.25rem;
     background: var(--fondo-suave);
-    color: var(--color-texto-oscuro);
+    color: var(--color-carbon);
     font-size: 0.925rem;
 }
 
@@ -326,27 +328,27 @@ textarea {
 }
 
 .estado[data-estado="espera"] {
-    border-left: 0.25rem solid var(--color-verde-principal);
+    border-left: 0.25rem solid var(--color-bosque);
     background: var(--fondo-suave);
-    color: var(--color-texto-oscuro);
+    color: var(--color-carbon);
 }
 
 .estado[data-estado="espera-prolongada"] {
-    border-left: 0.25rem solid var(--color-dorado);
-    background: var(--color-verde-oscuro);
+    border-left: 0.25rem solid var(--color-salvia);
+    background: var(--color-bosque);
     color: var(--color-blanco);
 }
 
 .estado[data-estado="exito"] {
-    border-left: 0.25rem solid var(--color-verde-principal);
+    border-left: 0.25rem solid var(--color-bosque);
     background: var(--color-blanco);
-    color: var(--color-texto-oscuro);
+    color: var(--color-carbon);
 }
 
 .estado[data-estado="error"] {
-    border-left: 0.25rem solid var(--color-verde-oscuro);
-    background: var(--color-dorado);
-    color: var(--color-texto-oscuro);
+    border-left: 0.25rem solid var(--color-carbon);
+    background: var(--color-marfil-oscuro);
+    color: var(--color-carbon);
 }
 
 .estado:empty {
@@ -368,7 +370,7 @@ textarea {
 .estado-vacio {
     margin: 0;
     padding: 1.5rem 1rem;
-    border: 1px dashed var(--color-verde-claro);
+    border: 1px dashed var(--color-salvia-claro);
     border-radius: var(--radio);
     color: var(--texto-secundario);
     text-align: center;
@@ -378,7 +380,7 @@ textarea {
     min-width: 0;
     padding: 0.9rem 1.1rem;
     border-radius: var(--radio);
-    color: var(--color-texto-oscuro);
+    color: var(--color-carbon);
     overflow-wrap: anywhere;
 }
 
@@ -389,14 +391,14 @@ textarea {
 
 #mensajes > li:not(:has(> p)) {
     border: 1px solid var(--borde-suave);
-    border-left: 0.25rem solid var(--color-verde-principal);
+    border-left: 0.25rem solid var(--color-bosque);
     background: var(--color-blanco);
 }
 
 #mensajes > li > strong {
     display: block;
     margin-bottom: 0.25rem;
-    color: var(--color-verde-principal);
+    color: var(--color-bosque);
     font-family: var(--fuente-titulos);
     font-size: 0.8rem;
     font-weight: 600;
@@ -426,7 +428,7 @@ textarea {
 #mensajes .respuesta-markdown h4,
 #mensajes .respuesta-markdown h5 {
     margin: 1.1rem 0 0.4rem;
-    color: var(--color-verde-oscuro);
+    color: var(--color-bosque);
 }
 
 #mensajes .respuesta-markdown h3 {
@@ -484,7 +486,7 @@ textarea {
 
 .boton-secundario {
     padding: 0.35rem 0.8rem;
-    border: 1px solid var(--color-verde-principal);
+    border: 1px solid var(--color-bosque);
     border-radius: var(--radio);
     font-size: 0.875rem;
     font-weight: 600;
@@ -517,7 +519,7 @@ textarea {
 }
 
 .lista-consultas .consulta-actual {
-    border-left-color: var(--color-verde-principal);
+    border-left-color: var(--color-bosque);
     background: var(--fondo-suave);
 }
 
@@ -546,7 +548,7 @@ textarea {
 .boton-peligro {
     min-height: 2.25rem;
     padding: 0.3rem 0.8rem;
-    background: var(--color-verde-oscuro);
+    background: var(--color-bosque);
     font-size: 0.875rem;
 }
 
@@ -643,7 +645,7 @@ textarea {
     flex-direction: column;
     padding: 1.5rem;
     border: 1px solid var(--borde-suave);
-    border-top: 0.25rem solid var(--color-verde-principal);
+    border-top: 0.25rem solid var(--color-bosque);
     border-radius: var(--radio);
     background: var(--color-blanco);
 }
@@ -654,7 +656,7 @@ textarea {
 
 .precio-plan {
     margin: 0 0 1.5rem;
-    color: var(--color-verde-principal);
+    color: var(--color-bosque);
     font-family: var(--fuente-titulos);
     font-size: 1.6rem;
     font-weight: 600;
@@ -670,7 +672,7 @@ textarea {
 
 .aviso-simulacion {
     padding: 0.75rem 1rem;
-    border-left: 0.25rem solid var(--color-dorado);
+    border-left: 0.25rem solid var(--color-salvia);
     border-radius: 0.25rem;
     background: var(--fondo-suave);
 }
@@ -686,21 +688,21 @@ textarea {
     padding: 0.3rem 0.9rem;
     border-radius: 999px;
     background: var(--fondo-suave);
-    color: var(--color-verde-oscuro);
+    color: var(--color-bosque);
     font-family: var(--fuente-titulos);
     font-weight: 600;
 }
 
 .estado-pago[data-estado="approved"] {
-    background: var(--color-verde-principal);
+    background: var(--color-bosque);
     color: var(--color-blanco);
 }
 
 .estado-pago[data-estado="rejected"],
 .estado-pago[data-estado="expired"],
 .estado-pago[data-estado="cancelled"] {
-    background: var(--color-dorado);
-    color: var(--color-texto-oscuro);
+    background: var(--color-carbon);
+    color: var(--color-blanco);
 }
 
 /* ---------- Pantallas pequeñas ---------- */
