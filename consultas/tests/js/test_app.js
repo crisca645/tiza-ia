@@ -77,6 +77,8 @@ async function comprobarRenderizado() {
         "## Subtítulo",
         "# Sección",
         "---",
+        "***",
+        "___",
         "#### Encabezado no soportado",
         "",
         "línea inicial",
@@ -164,6 +166,9 @@ async function comprobarRenderizado() {
         assert.ok(etiquetas.includes(etiqueta), `Falta <${etiqueta}>.`);
     }
     assert.ok(etiquetas.includes("hr"));
+    assert.equal(etiquetas.filter((etiqueta) => etiqueta === "hr").length, 3);
+    assert.ok(!textoAsistente.textContent.includes("***"));
+    assert.ok(!textoAsistente.textContent.includes("___"));
     assert.ok(textoAsistente.textContent.includes("#### Encabezado no soportado"));
     assert.ok(!etiquetas.includes("script"));
     assert.ok(!etiquetas.includes("img"));

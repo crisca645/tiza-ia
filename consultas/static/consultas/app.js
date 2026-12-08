@@ -101,7 +101,7 @@
                 continue;
             }
 
-            if (/^\s*---\s*$/.test(linea)) {
+            if (/^\s*([-*_])\1{2,}\s*$/.test(linea)) {
                 vaciarLista();
                 vaciarParrafo();
                 contenedor.append(document.createElement("hr"));
