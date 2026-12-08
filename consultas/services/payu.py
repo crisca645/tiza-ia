@@ -40,11 +40,9 @@ def construir_formulario_checkout(
             intento.currency,
         )
     )
-    firma = hmac.new(
-        configuracion.api_key.encode("utf-8"),
-        cadena_firma.encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()
+    # PayU WebCheckout: hash simple SHA256 de la cadena documentada
+    # (no HMAC). Verificado con el ejemplo oficial de PayU.
+    firma = hashlib.sha256(cadena_firma.encode("utf-8")).hexdigest()
 
     campos = {
         "merchantId": configuracion.merchant_id,
@@ -56,7 +54,7 @@ def construir_formulario_checkout(
         "taxReturnBase": "0",
         "currency": intento.currency,
         "signature": firma,
-        "algorithmSignature": "HMAC-SHA256",
+        "algorithmSignature": "SHA256",
         "buyerFullName": nombre_comprador,
         "buyerEmail": correo_comprador,
         "confirmationUrl": configuracion.confirmation_url,
@@ -120,7 +118,7 @@ def verificar_firma_confirmacion(
 
     firma_recibida = datos["sign"]
     if (
-        len(firma_recibida) != 64
+        len(firma_recibida) not in (32, 64)
         or any(caracter not in "0123456789abcdefABCDEF" for caracter in firma_recibida)
     ):
         return False
@@ -135,11 +133,22 @@ def verificar_firma_confirmacion(
             datos["state_pol"],
         )
     )
-    firma_esperada = hmac.new(
-        configuracion.confirmation_secret.encode("utf-8"),
-        cadena.encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()
+    cadena_bytes = cadena.encode("utf-8")
+    if len(firma_recibida) == 32:
+        # PayU confirma por defecto con hash simple MD5.
+        firma_esperada = hashlib.md5(cadena_bytes).hexdigest()
+    else:
+        # SHA256 simple (como PayU) o HMAC-SHA256 con el secreto configurado.
+        simple = hashlib.sha256(cadena_bytes).hexdigest()
+        con_secreto = hmac.new(
+            configuracion.confirmation_secret.encode("utf-8"),
+            cadena_bytes,
+            hashlib.sha256,
+        ).hexdigest()
+        firma_minuscula = firma_recibida.lower()
+        if hmac.compare_digest(simple, firma_minuscula):
+            return True
+        firma_esperada = con_secreto
     return hmac.compare_digest(firma_esperada, firma_recibida.lower())
 
 
@@ -179,8 +188,11 @@ def _crear_suscripcion(intento: PaymentAttempt):
     )
 
 
-def procesar_confirmacion_payu(datos: Mapping[str, str]) -> str:
-    configuracion = obtener_configuracion_payu("confirmacion")
+def procesar_confirmacion_payu(
+    datos: Mapping[str, str],
+    configuracion: ConfiguracionPayU | None = None,
+) -> str:
+    configuracion = configuracion or obtener_configuracion_payu("confirmacion")
     campos_requeridos = (
         "merchant_id",
         "reference_sale",

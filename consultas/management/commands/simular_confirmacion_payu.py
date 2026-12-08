@@ -79,11 +79,8 @@ class Command(BaseCommand):
                 estado,
             )
         )
-        datos["sign"] = hmac.new(
-            confirmation_secret.encode("utf-8"),
-            cadena.encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
+        # PayU confirma por defecto con hash simple MD5.
+        datos["sign"] = hashlib.md5(cadena.encode("utf-8")).hexdigest()
 
         with override_settings(
             PAYU_ENV="sandbox",

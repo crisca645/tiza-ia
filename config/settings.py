@@ -129,6 +129,16 @@ PAYU_PRODUCTION_URL = os.getenv("PAYU_PRODUCTION_URL", "").strip()
 if PAYU_ENV not in {"sandbox", "production"}:
     raise ImproperlyConfigured("PAYU_ENV debe ser sandbox o production.")
 
+# Pasarela de pago SIMULADA (solo desarrollo): no cobra dinero real.
+PAYMENT_SIMULATOR_ENABLED = (
+    os.getenv("PAYMENT_SIMULATOR_ENABLED", "false").strip().lower()
+    in {"1", "true", "yes", "on"}
+)
+if PAYMENT_SIMULATOR_ENABLED and not DEBUG:
+    raise ImproperlyConfigured(
+        "PAYMENT_SIMULATOR_ENABLED solo puede usarse con DJANGO_DEBUG=True."
+    )
+
 if PAYU_ENV == "production":
     url_produccion = urlparse(PAYU_PRODUCTION_URL)
     if (

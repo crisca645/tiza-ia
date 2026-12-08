@@ -1,0 +1,27 @@
+{% extends "consultas/base.html" %}
+
+{% block title %}Pago simulado | Tiza.ia{% endblock %}
+
+{% block content %}
+    <section class="panel-planes tarjeta">
+        <h1>SIMULACIÓN de pago</h1>
+        <p>
+            <strong>Esto es una simulación de desarrollo.</strong>
+            No se contacta a PayU ni se cobra dinero real.
+        </p>
+        <p>Plan: {{ intento.plan.name }}</p>
+        <p>Valor: {{ precio_visible }}</p>
+        {% if intento.status == "pending" %}
+            <p>Elige el resultado que quieres simular:</p>
+            <form action="{% url 'consultas:simulador_pago' intento.reference_sale %}" method="post">
+                {% csrf_token %}
+                <button type="submit" name="resultado" value="aprobar">Simular pago aprobado</button>
+                <button type="submit" name="resultado" value="rechazar">Simular pago rechazado</button>
+                <button type="submit" name="resultado" value="expirar">Simular pago expirado</button>
+            </form>
+        {% else %}
+            <p>Este pago simulado ya fue procesado: {{ intento.get_status_display }}.</p>
+        {% endif %}
+        <p><a href="{% url 'consultas:planes' %}">Volver a los planes de Tiza.ia</a></p>
+    </section>
+{% endblock %}

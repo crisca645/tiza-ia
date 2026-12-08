@@ -8,7 +8,11 @@ from django.http import HttpRequest, HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import (
+    require_GET,
+    require_http_methods,
+    require_POST,
+)
 
 from consultas.models import ExternalIdentity, PaymentAttempt, Plan
 from consultas.services.encryption import (
@@ -20,6 +24,12 @@ from consultas.services.payu import (
     procesar_confirmacion_payu,
 )
 from consultas.services.payu_config import obtener_configuracion_payu
+from consultas.services.simulador_pago import (
+    confirmar_simulacion,
+    es_intento_simulado,
+    nueva_referencia,
+    simulador_habilitado,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +99,22 @@ def iniciar_pago(request: HttpRequest, plan_slug: str) -> HttpResponse:
             404,
             "consultas:planes",
             "Ver los planes disponibles",
+        )
+
+    if simulador_habilitado():
+        intento = PaymentAttempt.objects.create(
+            user=request.user,
+            plan=plan,
+            reference_sale=nueva_referencia(),
+            expected_amount=plan.price,
+            currency=plan.currency,
+            environment=PaymentAttempt.Environment.SANDBOX,
+        )
+        return redirect(
+            reverse(
+                "consultas:simulador_pago",
+                kwargs={"referencia": intento.reference_sale},
+            )
         )
 
     try:
@@ -175,6 +201,47 @@ def iniciar_pago(request: HttpRequest, plan_slug: str) -> HttpResponse:
     )
 
 
+@require_http_methods(["GET", "POST"])
+def simulador_pago(request: HttpRequest, referencia: str) -> HttpResponse:
+    if not simulador_habilitado():
+        return HttpResponseNotFound("No encontrado.")
+    if not request.user.is_authenticated:
+        return _redireccion_login(request)
+
+    intento = (
+        PaymentAttempt.objects.filter(reference_sale=referencia, user=request.user)
+        .select_related("plan")
+        .first()
+    )
+    if intento is None or not es_intento_simulado(intento):
+        return HttpResponseNotFound("No encontrado.")
+
+    if request.method == "POST":
+        try:
+            confirmar_simulacion(intento, request.POST.get("resultado", ""))
+        except ValueError:
+            return _error_inicio_pago(
+                request,
+                "No se pudo procesar la simulación de este pago.",
+                400,
+                "consultas:planes",
+                "Volver a los planes",
+            )
+        destino = f"{reverse('consultas:retorno_pago')}?" + urlencode(
+            {"referenceCode": intento.reference_sale}
+        )
+        return redirect(destino)
+
+    return render(
+        request,
+        "consultas/simulador_pago.html",
+        {
+            "intento": intento,
+            "precio_visible": _precio_visible(intento.expected_amount),
+        },
+    )
+
+
 @require_GET
 def retorno_pago(request: HttpRequest) -> HttpResponse:
     if not request.user.is_authenticated:
@@ -214,6 +281,7 @@ def retorno_pago(request: HttpRequest) -> HttpResponse:
             "intento": intento,
             "estado": estado,
             "mensaje": mensaje,
+            "simulado": es_intento_simulado(intento),
         },
     )
 

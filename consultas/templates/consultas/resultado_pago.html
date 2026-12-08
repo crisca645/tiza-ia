@@ -7,6 +7,9 @@
         <h1>Resultado del pago</h1>
         <p class="estado-pago">{{ estado }}</p>
         <p>{{ mensaje }}</p>
+        {% if simulado %}
+            <p><strong>Pago simulado:</strong> no se cobró dinero real.</p>
+        {% endif %}
         <p>Plan: {{ intento.plan.name }}</p>
         <a href="{% url 'consultas:planes' %}">Ver planes</a>
     </section>

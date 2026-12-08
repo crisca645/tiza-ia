@@ -16,6 +16,11 @@ urlpatterns = [
         name="iniciar_pago",
     ),
     path(
+        "suscripciones/pagos/simulador/<str:referencia>/",
+        payments_views.simulador_pago,
+        name="simulador_pago",
+    ),
+    path(
         "suscripciones/pagos/retorno/",
         payments_views.retorno_pago,
         name="retorno_pago",

@@ -91,15 +91,14 @@ class PruebasInicioPago(CryptoTestSettingsMixin, TestCase):
             "comprador-inicio@example.test",
         )
         self.assertEqual(campos["referenceCode"], intento.reference_sale)
-        firma = hmac.new(
-            b"api-key-inicio-sintetica",
+        firma = hashlib.sha256(
             (
                 "api-key-inicio-sintetica~999888777666~"
                 f"{intento.reference_sale}~20000.00~COP"
-            ).encode("utf-8"),
-            hashlib.sha256,
+            ).encode("utf-8")
         ).hexdigest()
         self.assertEqual(campos["signature"], firma)
+        self.assertEqual(campos["algorithmSignature"], "SHA256")
         self.assertEqual(intento.status, PaymentAttempt.Status.PENDING)
         self.assertEqual(intento.expected_amount, Plan.objects.get(slug="basico").price)
         self.assertEqual(intento.user, self.usuario)

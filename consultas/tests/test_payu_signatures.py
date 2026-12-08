@@ -86,6 +86,41 @@ class PruebasFirmasPayU(SimpleTestCase):
             verificar_firma_confirmacion(datos, self.configuracion)
         )
 
+    def test_ejemplo_oficial_payu_checkout_sha256_y_md5(self):
+        # Ejemplo público de la documentación de PayU (credenciales públicas).
+        cadena = "4Vj8eK4rloUd272L48hsrarnUA~508029~TestPayU~20000~COP"
+        self.assertEqual(
+            hashlib.md5(cadena.encode()).hexdigest(),
+            "7ee7cf808ce6a39b17481c54f2c57acc",
+        )
+        self.assertEqual(
+            hashlib.sha256(cadena.encode()).hexdigest(),
+            "af3899a22336b79db46006491d15813158826f944599bf3bf601e2327f898022",
+        )
+
+    def _datos_firma(self):
+        return {
+            "merchant_id": "443322",
+            "reference_sale": "referencia-firma-sintetica",
+            "value": "20000.00",
+            "currency": "COP",
+            "state_pol": "4",
+        }
+
+    def test_acepta_firma_md5_simple_de_payu(self):
+        datos = self._datos_firma()
+        cadena = "api-key-firma-sintetica~443322~referencia-firma-sintetica~20000.0~COP~4"
+        datos["sign"] = hashlib.md5(cadena.encode()).hexdigest()
+        self.assertTrue(verificar_firma_confirmacion(datos, self.configuracion))
+        datos["sign"] = "0" * 32
+        self.assertFalse(verificar_firma_confirmacion(datos, self.configuracion))
+
+    def test_acepta_firma_sha256_simple_de_payu(self):
+        datos = self._datos_firma()
+        cadena = "api-key-firma-sintetica~443322~referencia-firma-sintetica~20000.0~COP~4"
+        datos["sign"] = hashlib.sha256(cadena.encode()).hexdigest()
+        self.assertTrue(verificar_firma_confirmacion(datos, self.configuracion))
+
     def test_compara_la_firma_con_hmac_compare_digest(self):
         datos = {
             "merchant_id": "443322",
