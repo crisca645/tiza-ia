@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: tiza-ia
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate --no-input"
+    startCommand: "gunicorn config.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_HTTPS_ENABLED
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tiza-ia-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AUTH0_DOMAIN
+        sync: false
+      - key: AUTH0_CLIENT_ID
+        sync: false
+      - key: AUTH0_CLIENT_SECRET
+        sync: false
+      - key: PAYMENT_SIMULATOR_ENABLED
+        value: "true"
+      - key: PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION
+        value: "true"
+
+databases:
+  - name: tiza-ia-db
+    plan: free

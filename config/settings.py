@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from django.core.exceptions import ImproperlyConfigured
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -33,6 +34,12 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Render publica el nombre de host del servicio en esta variable.
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS = [f"https://{RENDER_EXTERNAL_HOSTNAME}"]
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -45,6 +52,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -73,12 +81,19 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# Con DATABASE_URL (Render/PostgreSQL) se usa esa base; sin ella, SQLite local.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(DATABASE_URL, conn_max_age=600),
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 LANGUAGE_CODE = "es-co"
 TIME_ZONE = "America/Bogota"
@@ -86,6 +101,13 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SESSION_COOKIE_HTTPONLY = True
@@ -103,6 +125,10 @@ ENCRYPTION_OLD_KEYS = tuple(
     for clave in os.getenv("ENCRYPTION_OLD_KEYS", "").split(",")
     if clave.strip()
 )
+if DJANGO_HTTPS_ENABLED:
+    # Detrás del proxy de Render el servidor recibe HTTP; sin esta cabecera
+    # Django redirigiría en bucle y construiría URL http en vez de https.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = DJANGO_HTTPS_ENABLED
 SECURE_HSTS_SECONDS = 31536000 if DJANGO_HTTPS_ENABLED else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
@@ -135,9 +161,20 @@ PAYMENT_SIMULATOR_ENABLED = (
     os.getenv("PAYMENT_SIMULATOR_ENABLED", "false").strip().lower()
     in {"1", "true", "yes", "on"}
 )
-if PAYMENT_SIMULATOR_ENABLED and not DEBUG:
+# Permite el simulador fuera de DEBUG solo para una demostración publicada
+# (por ejemplo en Render). Debe activarse de forma explícita y aparte.
+PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION = (
+    os.getenv("PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION", "false").strip().lower()
+    in {"1", "true", "yes", "on"}
+)
+if (
+    PAYMENT_SIMULATOR_ENABLED
+    and not DEBUG
+    and not PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION
+):
     raise ImproperlyConfigured(
-        "PAYMENT_SIMULATOR_ENABLED solo puede usarse con DJANGO_DEBUG=True."
+        "PAYMENT_SIMULATOR_ENABLED solo puede usarse con DJANGO_DEBUG=True "
+        "o con PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION=true (demostración)."
     )
 
 if PAYU_ENV == "production":

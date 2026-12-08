@@ -25,7 +25,10 @@ ESTADOS = {"aprobar": "4", "rechazar": "6", "expirar": "5"}
 def simulador_habilitado() -> bool:
     return bool(
         getattr(settings, "PAYMENT_SIMULATOR_ENABLED", False)
-        and settings.DEBUG
+        and (
+            settings.DEBUG
+            or getattr(settings, "PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION", False)
+        )
     )
 
 

@@ -145,3 +145,15 @@ class PruebasSimuladorPago(CryptoTestSettingsMixin, TestCase):
             self.assertEqual(self.client.get(url).status_code, 404)
             with self.assertRaises(ValueError):
                 confirmar_simulacion(intento, "aprobar")
+
+    def test_demostracion_publicada_permite_el_simulador_sin_debug(self):
+        _, intento = self.iniciar()
+        url = f"/suscripciones/pagos/simulador/{intento.reference_sale}/"
+        with override_settings(
+            DEBUG=False, PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION=True
+        ):
+            self.assertEqual(self.client.get(url).status_code, 200)
+        with override_settings(
+            DEBUG=False, PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION=False
+        ):
+            self.assertEqual(self.client.get(url).status_code, 404)
