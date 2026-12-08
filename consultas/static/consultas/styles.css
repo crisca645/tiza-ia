@@ -607,6 +607,23 @@ textarea {
     gap: 1rem;
 }
 
+/* ---------- Documentos ---------- */
+
+.panel-documentos {
+    width: min(100%, 48rem);
+    margin: 0 auto;
+}
+
+.formulario-documento {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.formulario-documento button {
+    justify-self: start;
+    margin-top: 0.5rem;
+}
+
 /* ---------- Planes y pago ---------- */
 
 .panel-planes {
@@ -722,7 +739,8 @@ textarea {
     }
 
     #formulario-consulta button,
-    #formulario-perfil button {
+    #formulario-perfil button,
+    #formulario-documento button {
         width: 100%;
     }
 }

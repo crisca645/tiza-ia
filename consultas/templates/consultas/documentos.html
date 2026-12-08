@@ -1,0 +1,49 @@
+{% extends "consultas/base.html" %}
+{% load static %}
+
+{% block title %}Generar documentos | Tiza.ia{% endblock %}
+
+{% block scripts %}
+    <script defer src="{% static 'consultas/documentos.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <section class="panel-documentos tarjeta">
+        <h1>Generar un documento</h1>
+        <p>
+            Elige el tipo de documento y describe el caso. Tiza.ia redacta un
+            borrador que se guarda en tus consultas, donde puedes pedir ajustes.
+        </p>
+        <p class="aviso-privacidad">
+            No ingreses datos personales ni información sensible o confidencial.
+            El resultado es un borrador: debe revisarlo una persona con criterio
+            jurídico antes de usarlo.
+        </p>
+
+        <form id="formulario-documento" class="formulario-documento">
+            {% csrf_token %}
+            <label for="tipo">Tipo de documento</label>
+            <select id="tipo" name="tipo" required>
+                {% for valor, nombre in tipos %}
+                    <option value="{{ valor }}">{{ nombre|capfirst }}</option>
+                {% endfor %}
+            </select>
+            <label for="caso">Describe el caso</label>
+            <textarea
+                id="caso"
+                name="caso"
+                rows="8"
+                maxlength="{{ largo_maximo }}"
+                required
+            ></textarea>
+            <button type="submit">Generar borrador</button>
+        </form>
+        <p
+            id="estado-documento"
+            class="estado"
+            data-estado="informativo"
+            role="status"
+            aria-live="polite"
+        ></p>
+    </section>
+{% endblock %}

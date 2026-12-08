@@ -16,7 +16,7 @@ Proyecto académico construido con **desarrollo guiado por especificaciones** (G
 | Épica 3: cifrado | Cifrado de mensajes y datos del perfil en la base de datos (Fernet/MultiFernet), migración reversible, rotación de claves, HTTPS configurable | `specs/004-proteccion-criptografica/` |
 | Épica 4: pagos | Planes Básico ($20.000 COP/mes) y Avanzado ($100.000 COP/mes) con PayU, confirmaciones firmadas e idempotentes, acceso según la suscripción | `specs/005-suscripciones-pagos/` |
 
-El plan Avanzado se habilita solo como nivel de suscripción; las funciones que lo diferenciarían (por ejemplo, búsqueda sobre documentos propios) no están implementadas.
+El plan Avanzado añade la **redacción de documentos** (`/documentos/`): resolución rectoral, acta del consejo directivo, circular o respuesta a derecho de petición, generados como borrador a partir de la descripción del caso. Cada borrador se guarda cifrado en el historial e incluye un aviso de revisión jurídica. El plan Básico solo accede a las consultas. La búsqueda sobre documentos propios no está implementada.
 
 ## Tecnologías
 

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from consultas import auth_views, payments_views, views
+from consultas import auth_views, documentos_views, payments_views, views
 
 app_name = "consultas"
 
@@ -30,6 +30,8 @@ urlpatterns = [
         payments_views.confirmacion_payu,
         name="confirmacion_payu",
     ),
+    path("documentos/", documentos_views.pagina_documentos, name="documentos"),
+    path("api/documentos/", documentos_views.api_documentos, name="api_documentos"),
     path("", views.pagina_consulta, name="inicio"),
     path("api/consultas/", views.api_consultas, name="api_consultas"),
     path(
