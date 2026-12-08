@@ -140,3 +140,8 @@
 - T021 parcial: se configuraron las credenciales públicas de pruebas de PayU; siguen sin resolverse los pendientes de T001, por eso no se marca.
 - T022 hecha: respaldo previo y migraciones 0005 y 0006 aplicadas.
 - T023 no realizada: el sandbox de PayU rechaza incluso el ejemplo oficial (Invalid Sign) y la API responde Credenciales inválidas; se validó la activación con la confirmación simulada y las pruebas automáticas.
+
+## Notas de cierre (2026-12-08)
+- T021 y T023 siguen sin marcar a propósito: exigen credenciales sandbox válidas de una cuenta propia de PayU y un pago real de prueba. Se decidió no crear esa cuenta por ahora; no se consideran cumplidas.
+- Firma corregida: el formulario firma con SHA256 simple (antes HMAC) y la confirmación acepta MD5/SHA256 simples, ver `research.md`. Con las credenciales públicas el checkout sigue respondiendo `Invalid Sign`.
+- T024 hecha (añadida): pasarela de pago simulada solo para desarrollo (`consultas/services/simulador_pago.py`, `PAYMENT_SIMULATOR_ENABLED`). Recorrido plan → pago simulado → confirmación firmada → suscripción activa → consulta, verificado en navegador el 2026-12-08. Pruebas automáticas: 176 correctas.
