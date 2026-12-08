@@ -113,7 +113,11 @@ Crear una aplicación de tipo **Regular Web Application** y registrar:
 python manage.py test
 ```
 
-Las pruebas fijan sus propios valores de configuración y no dependen del contenido de `.env`; no llaman a Gemini, Auth0 ni PayU. Al 8 de diciembre de 2026 pasaban 176 pruebas.
+Las pruebas fijan sus propios valores de configuración y no dependen del contenido de `.env`; no llaman a Gemini, Auth0 ni PayU. Al 8 de diciembre de 2026 pasaban 211 pruebas de Django y las pruebas de JavaScript (`node consultas/tests/js/test_app.js` y `test_documentos.js`).
+
+### Evidencia de API con Postman
+
+En `docs/postman/` hay una colección de Postman con pruebas automáticas para la API de Gemini y para la API de Tiza.ia (consultas, documentos y confirmación de pago), con su entorno sin secretos y la guía de uso: [docs/postman/README.md](docs/postman/README.md).
 
 ## Comandos de gestión
 

@@ -1,0 +1,811 @@
+{
+  "info": {
+    "name": "Tiza.ia - evidencia de API",
+    "description": "Pruebas de la API de Tiza.ia y de la API de Gemini. Ver docs/postman/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Gemini directo (hito de integración)",
+      "item": [
+        {
+          "name": "POST generateContent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devuelve texto del modelo\", () => {",
+                  "  const texto = pm.response.json().candidates[0].content.parts[0].text;",
+                  "  pm.expect(texto).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-goog-api-key",
+                "value": "{{gemini_api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "https://generativelanguage.googleapis.com/v1beta/models/{{gemini_model}}:generateContent",
+              "host": [
+                "generativelanguage",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1beta",
+                "models",
+                "{{gemini_model}}:generateContent"
+              ],
+              "protocol": "https"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contents\": [\n    {\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"text\": \"¿Qué principios generales orientan la convivencia escolar?\"\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pide una respuesta directamente a la API de Google AI Studio. Usa la variable secreta gemini_api_key."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. API de Tiza.ia (con sesión)",
+      "item": [
+        {
+          "name": "Consulta sin sesión (con token CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código de error autenticacion_requerida\", () => pm.expect(pm.response.json().error).to.eql(\"autenticacion_requerida\"));",
+                  "pm.test(\"No expone datos internos\", () => pm.expect(pm.response.text()).to.not.match(/Traceback|Exception/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consulta\": \"Prueba\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Envía solo la cookie CSRF, sin sessionid: la solicitud llega a la vista y se rechaza por falta de sesión. Sin token CSRF la respuesta sería 403 csrf_invalido."
+          }
+        },
+        {
+          "name": "Consulta sin sesión ni token CSRF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Código de error csrf_invalido\", () => pm.expect(pm.response.json().error).to.eql(\"csrf_invalido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consulta\": \"Prueba\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Una solicitud POST sin token CSRF se rechaza antes de llegar a la vista. Borra las cookies de Postman antes de ejecutarla."
+          }
+        },
+        {
+          "name": "Consulta con sesión pero sin token CSRF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Código de error csrf_invalido\", () => pm.expect(pm.response.json().error).to.eql(\"csrf_invalido\"));",
+                  "pm.test(\"No expone datos internos\", () => pm.expect(pm.response.text()).to.not.match(/Traceback|Exception/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consulta\": \"Prueba\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulta vacía",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código de error consulta_vacia\", () => pm.expect(pm.response.json().error).to.eql(\"consulta_vacia\"));",
+                  "pm.test(\"No expone datos internos\", () => pm.expect(pm.response.text()).to.not.match(/Traceback|Exception/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consulta\": \"   \"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Campos no permitidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código de error solicitud_invalida\", () => pm.expect(pm.response.json().error).to.eql(\"solicitud_invalida\"));",
+                  "pm.test(\"No expone datos internos\", () => pm.expect(pm.response.text()).to.not.match(/Traceback|Exception/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consulta\": \"Hola\", \"rol\": \"admin\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "JSON inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código de error json_invalido\", () => pm.expect(pm.response.json().error).to.eql(\"json_invalido\"));",
+                  "pm.test(\"No expone datos internos\", () => pm.expect(pm.response.text()).to.not.match(/Traceback|Exception/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "esto no es json",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Conversación inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Código de error conversacion_invalida\", () => pm.expect(pm.response.json().error).to.eql(\"conversacion_invalida\"));",
+                  "pm.test(\"No expone datos internos\", () => pm.expect(pm.response.text()).to.not.match(/Traceback|Exception/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consulta\": \"Hola\", \"conversation_id\": \"00000000-0000-4000-8000-000000000000\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulta válida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Trae respuesta e identificador\", () => {",
+                  "  pm.expect(cuerpo.respuesta).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(cuerpo.conversation_id).to.match(/^[0-9a-f-]{36}$/);",
+                  "});",
+                  "pm.collectionVariables.set(\"conversation_id\", cuerpo.conversation_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consulta\": \"¿Qué debe contener el manual de convivencia de un colegio?\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requiere suscripción vigente y una clave de Gemini válida en el servidor."
+          }
+        },
+        {
+          "name": "Continuar la misma conversación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Conserva la conversación\", () => pm.expect(pm.response.json().conversation_id).to.eql(pm.collectionVariables.get(\"conversation_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/consultas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consulta\": \"Resume lo anterior en tres puntos.\", \"conversation_id\": \"{{conversation_id}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ejecutar después de 'Consulta válida'."
+          }
+        },
+        {
+          "name": "Documento con tipo inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código de error tipo_invalido\", () => pm.expect(pm.response.json().error).to.eql(\"tipo_invalido\"));",
+                  "pm.test(\"No expone datos internos\", () => pm.expect(pm.response.text()).to.not.match(/Traceback|Exception/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/documentos/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "documentos",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"inventado\", \"caso\": \"Prueba\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requiere Plan Avanzado vigente; con Plan Básico responde 403 plan_avanzado_requerido."
+          }
+        },
+        {
+          "name": "Generar documento (Plan Avanzado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devuelve el identificador del borrador\", () => pm.expect(pm.response.json().conversation_id).to.match(/^[0-9a-f-]{36}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "sessionid={{sessionid}}; csrftoken={{csrftoken}}"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/documentos/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "documentos",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"circular\", \"caso\": \"Informar a las familias el horario de entrega de boletines.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requiere Plan Avanzado vigente y Gemini disponible."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Confirmación de pago (PayU)",
+      "item": [
+        {
+          "name": "Confirmación con firma inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Rechaza la confirmación (400 o 503)\", () => pm.expect([400, 503]).to.include(pm.response.code));",
+                  "pm.test(\"No revela detalles\", () => pm.expect(pm.response.text()).to.eql(\"Confirmación no válida.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/suscripciones/pagos/confirmacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "suscripciones",
+                "pagos",
+                "confirmacion",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "merchant_id",
+                  "value": "000000"
+                },
+                {
+                  "key": "reference_sale",
+                  "value": "TIZA-inexistente"
+                },
+                {
+                  "key": "value",
+                  "value": "20000.00"
+                },
+                {
+                  "key": "currency",
+                  "value": "COP"
+                },
+                {
+                  "key": "state_pol",
+                  "value": "4"
+                },
+                {
+                  "key": "sign",
+                  "value": "00000000000000000000000000000000"
+                },
+                {
+                  "key": "transaction_id",
+                  "value": "t-1"
+                },
+                {
+                  "key": "reference_pol",
+                  "value": "p-1"
+                }
+              ]
+            },
+            "description": "Una confirmación que no se puede verificar no cambia ninguna suscripción. 503 si el servidor no tiene credenciales de PayU configuradas."
+          }
+        },
+        {
+          "name": "Confirmación con tipo de contenido incorrecto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/suscripciones/pagos/confirmacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "suscripciones",
+                "pagos",
+                "confirmacion",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Confirmación por GET no permitida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 405\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/suscripciones/pagos/confirmacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "suscripciones",
+                "pagos",
+                "confirmacion",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "conversation_id",
+      "value": ""
+    }
+  ]
+}
