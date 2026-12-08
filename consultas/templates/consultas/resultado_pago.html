@@ -5,7 +5,7 @@
 {% block content %}
     <section class="resultado-pago tarjeta">
         <h1>Resultado del pago</h1>
-        <p class="estado-pago">{{ estado }}</p>
+        <p class="estado-pago" data-estado="{{ intento.status }}">{{ estado }}</p>
         <p>{{ mensaje }}</p>
         {% if simulado %}
             <p><strong>Pago simulado:</strong> no se cobró dinero real.</p>
