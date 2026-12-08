@@ -90,6 +90,24 @@
         }
 
         for (const linea of lineas) {
+            const encabezado = /^(#{1,3})\s+(.+?)\s*$/.exec(linea);
+            if (encabezado) {
+                vaciarLista();
+                vaciarParrafo();
+                const nivel = 6 - encabezado[1].length;
+                const elemento = document.createElement(`h${nivel}`);
+                agregarTextoConFormato(elemento, encabezado[2]);
+                contenedor.append(elemento);
+                continue;
+            }
+
+            if (/^\s*---\s*$/.test(linea)) {
+                vaciarLista();
+                vaciarParrafo();
+                contenedor.append(document.createElement("hr"));
+                continue;
+            }
+
             const elementoLista = /^\s*(?:[-*]\s+|\d+\.\s+)(.*)$/.exec(
                 linea,
             );

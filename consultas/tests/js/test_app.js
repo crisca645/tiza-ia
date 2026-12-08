@@ -73,6 +73,12 @@ async function comprobarRenderizado() {
     const lista = new ElementoFalso("ol");
 
     const respuestaIa = [
+        "### Título principal",
+        "## Subtítulo",
+        "# Sección",
+        "---",
+        "#### Encabezado no soportado",
+        "",
         "línea inicial",
         "continuación de la misma idea",
         "",
@@ -139,6 +145,9 @@ async function comprobarRenderizado() {
     const mensajes = lista.children;
     const textoUsuario = mensajes[0].children[1];
     const textoAsistente = mensajes[1].children[1];
+    const encabezados = nodos
+        .filter((nodo) => /^h[3-5]$/.test(nodo.tagName))
+        .map((nodo) => [nodo.tagName, nodo.textContent]);
     const etiquetas = nodos
         .filter((nodo) => nodo.nodeType === 1)
         .map((nodo) => nodo.tagName);
@@ -146,9 +155,16 @@ async function comprobarRenderizado() {
     assert.equal(textoUsuario.textContent, consultaUsuario);
     assert.ok(textoAsistente.textContent.includes("<script>"));
     assert.ok(textoAsistente.textContent.includes("<img"));
+    assert.deepEqual(encabezados, [
+        ["h3", "Título principal"],
+        ["h4", "Subtítulo"],
+        ["h5", "Sección"],
+    ]);
     for (const etiqueta of ["strong", "em", "ul", "ol", "li", "br"]) {
         assert.ok(etiquetas.includes(etiqueta), `Falta <${etiqueta}>.`);
     }
+    assert.ok(etiquetas.includes("hr"));
+    assert.ok(textoAsistente.textContent.includes("#### Encabezado no soportado"));
     assert.ok(!etiquetas.includes("script"));
     assert.ok(!etiquetas.includes("img"));
 }
