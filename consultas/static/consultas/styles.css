@@ -309,6 +309,29 @@ textarea {
     justify-self: start;
 }
 
+.aviso-suscripcion,
+.estado-suscripcion {
+    margin: 0 0 1.25rem;
+    padding: 0.7rem 0.9rem;
+    border-left: 0.25rem solid var(--color-bosque);
+    border-radius: 0.25rem;
+    background: var(--color-marfil-oscuro);
+    color: var(--color-carbon);
+    font-size: 0.925rem;
+}
+
+.aviso-suscripcion {
+    margin-bottom: 0.9rem;
+}
+
+.estado-suscripcion p {
+    margin: 0;
+}
+
+.estado-suscripcion p + p {
+    margin-top: 0.35rem;
+}
+
 .aviso-privacidad {
     margin: 0 0 1.25rem;
     padding: 0.7rem 0.9rem;

@@ -91,6 +91,8 @@ Como suscriptor, quiero que mi acceso a las consultas jurídicas con IA correspo
 - **FR-010**: Tiza.ia debe reconocer las confirmaciones auténticas repetidas y evitar que creen un pago duplicado o concedan o extiendan más de una vez el mismo periodo.
 - **FR-011**: Tiza.ia debe conservar el acceso ya pagado hasta su vencimiento cuando un nuevo intento de pago se rechace, cancele o siga pendiente.
 - **FR-012**: El acceso a las consultas con IA debe requerir autenticación, los permisos existentes y una suscripción activa; un plan vencido o inexistente debe impedir nuevas consultas.
+- **FR-015**: Tiza.ia debe mostrar a la persona autenticada su plan vigente, su fecha de vencimiento, los días restantes y el plan siguiente si hay uno programado, y avisar en la página de consultas cuando falten 7 días o menos para vencer sin un periodo siguiente que lo cubra.
+- **FR-016**: Un plan de mayor precio comprado durante un periodo vigente debe empezar de inmediato; la renovación del mismo plan o un plan de menor precio debe empezar al terminar el periodo en curso.
 - **FR-013**: Tiza.ia debe asociar cada resultado de pago y cada periodo de suscripción a la cuenta propietaria, sin permitir que otra cuenta vea o use ese estado como propio.
 - **FR-014**: Tiza.ia debe registrar la información mínima necesaria para identificar el intento y su resultado, detectar confirmaciones repetidas y explicar el acceso otorgado; los registros y mensajes deben omitir datos sensibles.
 - **FR-015**: Tiza.ia no debe guardar números completos de tarjeta, códigos de seguridad, credenciales bancarias ni otros datos de pago que el proveedor procesa en sus propios canales.
@@ -128,7 +130,8 @@ Como suscriptor, quiero que mi acceso a las consultas jurídicas con IA correspo
 
 - Los precios indicados son finales para este alcance y se expresan en pesos colombianos (COP); no se agregan impuestos, tarifas o descuentos en la experiencia descrita.
 - Cada pago aprobado cubre un periodo mensual. No se realizan cobros automáticos; cada renovación requiere una nueva compra aprobada.
-- Una cuenta tiene un único plan vigente. Si compra otro plan mientras mantiene un periodo pagado, el plan elegido se aplica al siguiente periodo sin prorrateo; la compra aprobada no elimina tiempo que ya pagó.
+- Una cuenta tiene un único plan vigente. Si renueva el mismo plan o compra uno de menor precio mientras mantiene un periodo pagado, la compra empieza al terminar ese periodo y no elimina tiempo ya pagado. Si compra un plan de mayor precio (mejora), empieza de inmediato y reemplaza el tiempo restante del plan en curso, sin prorrateo ni reembolso (decisión de diciembre de 2026, que sustituye a la regla anterior de aplicar siempre al siguiente periodo).
+- El acceso depende de las fechas del periodo (inicio y fin), no del estado almacenado: un periodo programado concede acceso cuando llega su fecha de inicio. No hay periodo de gracia: al vencer el último periodo, el acceso se restringe (FR-012).
 - Un pago rechazado, cancelado o pendiente no crea una suscripción ni extiende una existente. Si ya hay un periodo activo, se conserva hasta su vencimiento.
 - El resultado **Cancelado** se considera final solo cuando una confirmación auténtica del proveedor lo establece. Abandonar el proceso de pago externo o regresar con un indicador del navegador no confirma una cancelación financiera.
 - Las cuentas existentes no reciben una suscripción pagada automáticamente; el acceso futuro a consultas requiere un periodo concedido por un pago aprobado y verificado.

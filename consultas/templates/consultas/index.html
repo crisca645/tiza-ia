@@ -11,6 +11,13 @@
     <div class="distribucion-consulta">
         <section class="panel-consulta tarjeta">
             <h1>Consultas jurídicas educativas</h1>
+            {% if suscripcion.vence_pronto %}
+                <p class="aviso-suscripcion" role="status">
+                    Tu plan {{ suscripcion.vigente.plan.name }} vence el
+                    {{ suscripcion.vigente.ends_at|date:"d/m/Y" }}.
+                    <a href="{% url 'consultas:planes' %}">Renovar</a>
+                </p>
+            {% endif %}
             <p id="aviso-privacidad" class="aviso-privacidad">
                 No ingreses datos personales ni información sensible o confidencial.
             </p>

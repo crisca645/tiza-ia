@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import re
 from collections.abc import Mapping
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.db import IntegrityError, transaction
@@ -162,6 +163,28 @@ def _sumar_meses(fecha, meses: int):
 
 def _crear_suscripcion(intento: PaymentAttempt):
     ahora = timezone.now()
+    en_curso = list(
+        Subscription.objects.filter(
+            user=intento.user,
+            starts_at__lte=ahora,
+            ends_at__gt=ahora,
+        ).select_related("plan")
+    )
+    if en_curso and intento.plan.price > max(s.plan.price for s in en_curso):
+        # Mejora a un plan de mayor precio: empieza de inmediato y reemplaza
+        # el tiempo que quedaba del plan en curso, sin reembolso.
+        for periodo in en_curso:
+            periodo.ends_at = max(ahora, periodo.starts_at + timedelta(seconds=1))
+            periodo.save(update_fields=["ends_at"])
+        Subscription.objects.create(
+            user=intento.user,
+            plan=intento.plan,
+            payment_attempt=intento,
+            starts_at=ahora,
+            ends_at=_sumar_meses(ahora, intento.plan.period_months),
+            status=Subscription.Status.ACTIVE,
+        )
+        return
     ultimo_periodo = (
         Subscription.objects.filter(user=intento.user)
         .order_by("-ends_at")

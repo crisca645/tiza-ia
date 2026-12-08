@@ -19,6 +19,7 @@ from consultas.services.encryption import (
     EncryptedValueError,
     EncryptionConfigurationError,
 )
+from consultas.services import suscripciones
 from consultas.services.payu import (
     construir_formulario_checkout,
     procesar_confirmacion_payu,
@@ -75,7 +76,14 @@ def catalogo_planes(request: HttpRequest) -> HttpResponse:
         {"plan": plan, "precio_visible": _precio_visible(plan.price)}
         for plan in Plan.objects.filter(is_active=True)
     ]
-    return render(request, "consultas/planes.html", {"planes": planes})
+    return render(
+        request,
+        "consultas/planes.html",
+        {
+            "planes": planes,
+            "suscripcion": suscripciones.estado_suscripcion(request.user),
+        },
+    )
 
 
 @require_POST

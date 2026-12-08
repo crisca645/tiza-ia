@@ -12,7 +12,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from consultas import views as vistas
-from consultas.models import Conversation, Message, Subscription
+from consultas.models import Conversation, Message
+from consultas.services import suscripciones
 from consultas.services.base import AIServiceError, AIServiceTimeoutError
 from consultas.services.encryption import (
     EncryptedValueError,
@@ -59,14 +60,7 @@ def construir_instruccion(tipo_texto, caso):
 
 
 def _tiene_plan_avanzado(usuario):
-    ahora = timezone.now()
-    return Subscription.objects.filter(
-        user=usuario,
-        plan__slug=PLAN_AVANZADO,
-        status=Subscription.Status.ACTIVE,
-        starts_at__lte=ahora,
-        ends_at__gt=ahora,
-    ).exists()
+    return suscripciones.tiene_plan(usuario, PLAN_AVANZADO)
 
 
 def _error_de_acceso_pagina(request):

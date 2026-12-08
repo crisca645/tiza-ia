@@ -26,7 +26,31 @@
     {% else %}
         <section class="panel-planes tarjeta">
             <h1>Elige tu plan</h1>
+            <div class="estado-suscripcion" role="status">
+                {% if suscripcion.vigente %}
+                    <p>
+                        <strong>Tu plan: {{ suscripcion.vigente.plan.name }}</strong>
+                        · vigente hasta el {{ suscripcion.vigente.ends_at|date:"d/m/Y" }}
+                        ({{ suscripcion.dias_restantes }}
+                        {% if suscripcion.dias_restantes == 1 %}día restante{% else %}días restantes{% endif %}).
+                    </p>
+                    {% if suscripcion.siguiente %}
+                        <p>
+                            Después sigue el plan {{ suscripcion.siguiente.plan.name }}
+                            desde el {{ suscripcion.siguiente.starts_at|date:"d/m/Y" }}.
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p><strong>No tienes una suscripción vigente.</strong></p>
+                {% endif %}
+            </div>
             <p>Los planes se cobran mensualmente en pesos colombianos.</p>
+            {% if suscripcion.vigente %}
+                <p>
+                    Renovar el mismo plan o elegir uno de menor precio empieza cuando termine tu periodo actual.
+                    Elegir un plan de mayor precio empieza de inmediato y reemplaza el tiempo que te quedaba, sin reembolso.
+                </p>
+            {% endif %}
             <div class="lista-planes">
                 {% for elemento in planes %}
                     <article class="tarjeta-plan">

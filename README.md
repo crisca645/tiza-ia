@@ -14,7 +14,7 @@ Proyecto académico construido con **desarrollo guiado por especificaciones** (G
 | Épica 1: usuarios | Inicio y cierre de sesión con Auth0 (OpenID Connect), roles de suscriptor y administrador, cada usuario ve solo sus conversaciones | `specs/002-user-auth-access/` |
 | Épica 2: interfaz | Identidad visual de Tiza.ia (paleta verde, Poppins y DM Sans, logo), diseño adaptable a celular | `specs/003-identidad-visual-interfaz/` |
 | Épica 3: cifrado | Cifrado de mensajes y datos del perfil en la base de datos (Fernet/MultiFernet), migración reversible, rotación de claves, HTTPS configurable | `specs/004-proteccion-criptografica/` |
-| Épica 4: pagos | Planes Básico ($20.000 COP/mes) y Avanzado ($100.000 COP/mes) con PayU, confirmaciones firmadas e idempotentes, acceso según la suscripción | `specs/005-suscripciones-pagos/` |
+| Épica 4: pagos | Planes Básico ($20.000 COP/mes) y Avanzado ($100.000 COP/mes) con PayU, confirmaciones firmadas e idempotentes, acceso según la suscripción, vigencia y vencimiento visibles, y mejora de plan inmediata | `specs/005-suscripciones-pagos/` |
 
 El plan Avanzado añade la **redacción de documentos** (`/documentos/`): resolución rectoral, acta del consejo directivo, circular o respuesta a derecho de petición, generados como borrador a partir de la descripción del caso. Cada borrador se guarda cifrado en el historial e incluye un aviso de revisión jurídica. El plan Básico solo accede a las consultas. La búsqueda sobre documentos propios no está implementada.
 

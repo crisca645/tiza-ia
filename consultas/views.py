@@ -16,8 +16,8 @@ from consultas.models import (
     Conversation,
     ExternalIdentity,
     Message,
-    Subscription,
 )
+from consultas.services import suscripciones
 from consultas.services.base import AIServiceError, AIServiceTimeoutError
 from consultas.services.encryption import (
     EncryptedValueError,
@@ -30,13 +30,7 @@ logger = logging.getLogger(__name__)
 
 
 def _tiene_suscripcion_vigente(usuario):
-    ahora = timezone.now()
-    return Subscription.objects.filter(
-        user=usuario,
-        status=Subscription.Status.ACTIVE,
-        starts_at__lte=ahora,
-        ends_at__gt=ahora,
-    ).exists()
+    return suscripciones.tiene_suscripcion_vigente(usuario)
 
 
 def _error_proteccion_no_disponible():
@@ -77,6 +71,7 @@ def pagina_consulta(request):
         contexto = _contexto_historial(request)
     except (EncryptionConfigurationError, EncryptedValueError):
         return _error_proteccion_no_disponible()
+    contexto["suscripcion"] = suscripciones.estado_suscripcion(request.user)
     return render(request, "consultas/index.html", contexto)
 
 
