@@ -4,7 +4,7 @@ Plataforma web de **asesoría legal educativa con inteligencia artificial**. Un 
 
 Proyecto académico construido con **desarrollo guiado por especificaciones** (GitHub Spec Kit) y un agente de IA en la terminal. Las decisiones, planes y tareas de cada parte están en `specs/`.
 
-> **Estado (diciembre de 2026):** las cuatro épicas están implementadas y probadas en local. El checkout real de PayU **no se pudo completar** con las credenciales públicas de pruebas (ver [Limitaciones](#limitaciones-conocidas)); el recorrido de pago completo se demuestra con una **pasarela simulada** solo para desarrollo (ver [Pago simulado](#pago-simulado-solo-desarrollo)). No está listo para producción ni para datos reales.
+> **Estado (diciembre de 2026):** las cuatro épicas están implementadas y probadas, y hay una **demostración publicada en Render** (ver [Despliegue en Render](#despliegue-en-render-demostración)). El checkout real de PayU **no se pudo completar** con las credenciales públicas de pruebas (ver [Limitaciones](#limitaciones-conocidas)); el recorrido de pago completo se demuestra con una **pasarela simulada** solo para desarrollo (ver [Pago simulado](#pago-simulado)). No está listo para producción ni para datos reales.
 
 ## Funcionalidades
 
@@ -21,7 +21,8 @@ El plan Avanzado añade la **redacción de documentos** (`/documentos/`): resolu
 ## Tecnologías
 
 - Python 3.12 o superior y Django 5.2
-- SQLite en desarrollo
+- SQLite en desarrollo y PostgreSQL en el despliegue (Render)
+- Gunicorn y WhiteNoise para servir la aplicación y los archivos estáticos en producción
 - API de Google Gemini (modelo configurable por variable de entorno)
 - Auth0 para la identidad (biblioteca Authlib)
 - Biblioteca `cryptography` para el cifrado de campos
@@ -83,7 +84,9 @@ python manage.py runserver
 | `ENCRYPTION_OLD_KEYS` | Claves anteriores, solo para descifrar tras una rotación |
 | `DJANGO_HTTPS_ENABLED` | Activa redirección a HTTPS, HSTS y cookies seguras (solo en despliegues con HTTPS) |
 | `PAYU_*` | Datos del comercio de PayU y modo de operación (`PAYU_ENV`, por defecto `sandbox`) |
-| `PAYMENT_SIMULATOR_ENABLED` | `true` activa la pasarela de pago simulada. Solo con `DJANGO_DEBUG=true`; si no, la aplicación no arranca |
+| `PAYMENT_SIMULATOR_ENABLED` | `true` activa la pasarela de pago simulada. Solo con `DJANGO_DEBUG=true`; si no, la aplicación no arranca, salvo que se active también la variable siguiente |
+| `PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION` | `true` permite el simulador fuera de modo desarrollo. Pensada solo para una demostración publicada; por defecto `false` |
+| `DATABASE_URL` | URL de PostgreSQL. Si está vacía se usa SQLite local. Render la rellena sola |
 
 > **Guarda una copia de `ENCRYPTION_KEY` fuera del computador** (por ejemplo, en un administrador de contraseñas). Si se pierde, los datos cifrados con ella **no se pueden recuperar**.
 
@@ -123,9 +126,30 @@ Las pruebas fijan sus propios valores de configuración y no dependen del conten
 
 Cada comando se explica con más detalle en el `quickstart.md` de su épica.
 
-## Pago simulado (solo desarrollo)
+## Despliegue en Render (demostración)
 
-Para probar el recorrido completo sin PayU, define `PAYMENT_SIMULATOR_ENABLED=true` en `.env` (con `DJANGO_DEBUG=true`) y reinicia el servidor. Al elegir un plan, la aplicación muestra una página marcada como **SIMULACIÓN** con tres botones: pago aprobado, rechazado o expirado.
+La demostración publicada está en **https://tiza-ia.onrender.com** (plan gratuito de Render). El archivo `render.yaml` describe el servicio web y la base de datos PostgreSQL, y Render los crea desde el repositorio como un *Blueprint*.
+
+**Cómo se publicó**
+
+1. Crear la cuenta en Render con GitHub y elegir **New → Blueprint** con este repositorio (rama `master`).
+2. Rellenar las variables secretas que pide el Blueprint: `ENCRYPTION_KEY` (una clave nueva, distinta a la local), `GEMINI_API_KEY`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID` y `AUTH0_CLIENT_SECRET`. `DJANGO_SECRET_KEY` la genera Render.
+3. Añadir `GEMINI_MODEL` en **Environment** con el mismo modelo usado en local; sin ella se usa el valor por defecto, que puede no estar disponible para la cuenta.
+4. En Auth0 añadir, junto a las direcciones locales, `https://tiza-ia.onrender.com/callback/` (Callback), `https://tiza-ia.onrender.com/` (Logout) y `https://tiza-ia.onrender.com` (Web Origins).
+
+El *build* instala las dependencias, ejecuta `collectstatic` y aplica las migraciones; el servicio arranca con `gunicorn`. En producción `DJANGO_DEBUG=false` y `DJANGO_HTTPS_ENABLED=true`, y Django confía en la cabecera `X-Forwarded-Proto` del proxy de Render para reconocer HTTPS.
+
+**Pagos en la demostración.** No hay cuenta real de PayU, así que el despliegue activa el [pago simulado](#pago-simulado) con `PAYMENT_SIMULATOR_ENABLED=true` y `PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION=true`. Cualquier persona con sesión puede obtener un plan sin pagar; la pantalla lo indica como **pago simulado**. No debe usarse con datos reales.
+
+**Límites del plan gratuito**
+
+- La aplicación se **duerme** tras unos 15 minutos sin visitas; la primera carga posterior tarda de 30 a 60 segundos.
+- La base de datos gratuita **caduca a los 30 días** de crearse y sus datos se pierden.
+- Los cambios subidos a `master` pueden desplegarse automáticamente.
+
+## Pago simulado
+
+Para probar el recorrido completo sin PayU, define `PAYMENT_SIMULATOR_ENABLED=true` en `.env` (con `DJANGO_DEBUG=true`; en la demostración publicada se usa además `PAYMENT_SIMULATOR_ALLOW_IN_PRODUCTION=true`) y reinicia el servidor. Al elegir un plan, la aplicación muestra una página marcada como **SIMULACIÓN** con tres botones: pago aprobado, rechazado o expirado.
 
 La simulación **no contacta a PayU ni cobra dinero**. Genera una confirmación firmada y la procesa con el mismo código de verificación que usa la confirmación real (firma, monto, moneda, idempotencia), de modo que el recorrido plan → pago → confirmación → suscripción es el real. Solo puede afectar a intentos creados por el propio simulador (referencia `SIM-…`), nunca a un pago real de PayU, y está desactivado por defecto.
 
@@ -142,8 +166,8 @@ La simulación **no contacta a PayU ni cobra dinero**. Genera una confirmación 
 - **PayU, sin prueba de pago real.** El checkout del sandbox respondió `Invalid Sign` incluso con el ejemplo oficial de la documentación, y la API respondió `Credenciales inválidas` con las credenciales públicas de pruebas, por lo que parece un problema de esas credenciales y no del código. El formulario firma con SHA256 simple (coincide con el ejemplo oficial); un pago real requiere una cuenta propia de PayU. Lo que sí se validó: el recorrido completo con la pasarela simulada, la activación de la suscripción con una confirmación firmada, y las pruebas automáticas de firma, monto, duplicados y acceso. Hay seis supuestos por validar con PayU antes de producción (secreto de firma de la confirmación, estado de cancelación, IVA, datos obligatorios del comprador, indicador sandbox y URL de producción). Registro detallado en `specs/005-suscripciones-pagos/`.
 - **URL de retorno local.** El firewall de PayU rechazaba una `responseUrl` en `127.0.0.1`, así que en local el formulario la omite y el usuario vuelve a Tiza.ia manualmente.
 - **Confirmaciones de PayU en local.** PayU no puede llamar a un equipo local; por eso se prueban con el comando `simular_confirmacion_payu`.
-- **Producción.** No desplegar con datos reales mientras no estén resueltos los puntos de PayU, HTTPS y la gestión de claves.
-- **Formato de las respuestas.** Se muestran negritas, cursivas y listas; los títulos Markdown y las líneas horizontales aparecen como texto.
+- **Producción.** La demostración publicada usa el simulador de pago y el plan gratuito de Render. No usarla con datos reales mientras no estén resueltos los puntos de PayU, la gestión de claves y una base de datos persistente.
+- **Formato de las respuestas.** Se muestran títulos (`#` a `###`), negritas, cursivas, listas y líneas horizontales; tablas, enlaces y bloques de código aparecen como texto.
 
 ## Desarrollo con Spec Kit
 
