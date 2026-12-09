@@ -31,11 +31,13 @@ class PruebasAccesoProtegido(CryptoTestSettingsMixin, TestCase):
         cliente.force_login(usuario)
         return cliente
 
-    def test_usuario_anonimo_es_redirigido_al_login_al_abrir_consultas(self):
+    def test_usuario_anonimo_ve_portada_con_enlace_al_login(self):
         respuesta = self.client.get("/")
 
-        self.assertEqual(respuesta.status_code, 302)
-        self.assertTrue(respuesta["Location"].startswith("/login/"))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTemplateUsed(respuesta, "consultas/portada.html")
+        self.assertContains(respuesta, 'href="/login/"')
+        self.assertNotContains(respuesta, 'id="formulario-consulta"')
 
     def test_api_anonima_devuelve_401_sin_invocar_ia_ni_reflejar_consulta(self):
         consulta_sensible_sintetica = "consulta-privada-no-procesar"

@@ -1,0 +1,73 @@
+{% extends "consultas/base.html" %}
+
+{% block title %}Tiza IA | Asesoría legal educativa{% endblock %}
+
+{% block content %}
+    <section class="portada">
+        <div class="portada-hero">
+            <h1>Tiza IA</h1>
+            <p class="portada-subtitulo">Asesoría legal educativa</p>
+            <p class="portada-lema">
+                Conocimiento jurídico, claridad y soluciones para una educación
+                más segura y consciente.
+            </p>
+            <a class="boton-principal" href="{% url 'consultas:login' %}">Iniciar sesión</a>
+        </div>
+        <div class="portada-marca">
+            <h2>Quiénes somos</h2>
+            <p>
+                Tiza IA es una asesoría legal educativa que combina experiencia
+                jurídica, pedagogía e inteligencia artificial para ofrecer
+                orientación clara, práctica y confiable a instituciones educativas.
+            </p>
+            <ul class="portada-valores">
+                <li>
+                    <span class="valor-icono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>
+                    </span>
+                    Educación
+                </li>
+                <li>
+                    <span class="valor-icono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v17"/><path d="M7 20h10"/><path d="M4 7h16"/><path d="M4 7l-2.5 7a3.5 3.5 0 0 0 5 0z"/><path d="M20 7l-2.5 7a3.5 3.5 0 0 0 5 0z"/></svg>
+                    </span>
+                    Legalidad
+                </li>
+                <li>
+                    <span class="valor-icono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+                    </span>
+                    Innovación
+                </li>
+                <li>
+                    <span class="valor-icono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 14.2c3 0 5.5 2 5.5 5.3"/></svg>
+                    </span>
+                    Personas
+                </li>
+            </ul>
+            <p class="portada-frase">“Soluciones jurídicas para una educación más fuerte.”</p>
+        </div>
+        <div class="portada-servicios">
+            <h2>Qué ofrecemos</h2>
+            <div class="portada-beneficios">
+                <article class="tarjeta">
+                    <h3>Consultas jurídicas</h3>
+                    <p>Haz preguntas sobre normativa educativa y recibe respuestas claras, con tu historial guardado de forma protegida.</p>
+                </article>
+                <article class="tarjeta">
+                    <h3>Documentos con IA</h3>
+                    <p>El Plan Avanzado redacta borradores de resoluciones, circulares y otros documentos para que los revises.</p>
+                </article>
+                <article class="tarjeta">
+                    <h3>Planes flexibles</h3>
+                    <p>Elige el plan que necesitas, mejóralo cuando quieras y consulta hasta cuándo está vigente.</p>
+                </article>
+            </div>
+        </div>
+        <p class="portada-aviso">
+            Tiza IA ofrece orientación educativa y no reemplaza la asesoría de un
+            abogado. Revisa siempre las respuestas y los borradores antes de usarlos.
+        </p>
+    </section>
+{% endblock %}

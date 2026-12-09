@@ -44,10 +44,7 @@ def _error_proteccion_no_disponible():
 
 def pagina_consulta(request):
     if not request.user.is_authenticated:
-        return redirect_to_login(
-            request.get_full_path(),
-            login_url=reverse("consultas:login"),
-        )
+        return render(request, "consultas/portada.html")
     if not request.user.is_active:
         return HttpResponseForbidden("La cuenta no tiene acceso activo.")
     if not request.user.has_perm("consultas.use_consultas"):
