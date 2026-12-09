@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Tiza.ia{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'consultas/images/tiza_favicon.svg' %}">
     <link rel="stylesheet" href="{% static 'consultas/styles.css' %}">
     {% block scripts %}{% endblock %}
 </head>
@@ -15,8 +16,9 @@
                 <span class="contenedor-logo">
                     <img
                         class="logo"
-                        src="{% static 'consultas/images/tiza_logo.jpeg' %}"
-                        alt="Ícono cuadrado de Tiza.ia"
+                        src="{% static 'consultas/images/tiza_isotipo.svg' %}"
+                        alt=""
+                        aria-hidden="true"
                     >
                 </span>
                 <span>Tiza.ia</span>
@@ -25,7 +27,7 @@
                 {% url 'consultas:inicio' as url_inicio %}
                 {% url 'consultas:planes' as url_planes %}
                 {% url 'consultas:perfil' as url_perfil %}
-            {% url 'consultas:documentos' as url_documentos %}
+                {% url 'consultas:documentos' as url_documentos %}
                 <a href="{{ url_inicio }}"{% if request.path == url_inicio %} aria-current="page"{% endif %}>Consultas</a>
                 {% if user.is_authenticated %}
                     <a href="{{ url_documentos }}"{% if request.path == url_documentos %} aria-current="page"{% endif %}>Documentos</a>

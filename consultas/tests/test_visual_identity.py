@@ -131,7 +131,11 @@ class PruebasPlantillaBase(CryptoTestSettingsMixin, TestCase):
         )
         self.assertContains(
             respuesta,
-            'src="/static/consultas/images/tiza_logo.jpeg"',
+            'src="/static/consultas/images/tiza_isotipo.svg"',
+        )
+        self.assertContains(
+            respuesta,
+            'href="/static/consultas/images/tiza_favicon.svg"',
         )
         self.assertContains(respuesta, 'class="cabecera"')
 
@@ -142,10 +146,12 @@ class PruebasPlantillaBase(CryptoTestSettingsMixin, TestCase):
         self.comprobar_recursos_compartidos("/cuenta/perfil/")
 
     def test_logo_se_encuentra_en_los_archivos_estaticos(self):
-        ruta_logo = finders.find("consultas/images/tiza_logo.jpeg")
+        for nombre in ("tiza_isotipo.svg", "tiza_favicon.svg"):
+            with self.subTest(nombre=nombre):
+                ruta = finders.find(f"consultas/images/{nombre}")
 
-        self.assertIsNotNone(ruta_logo)
-        self.assertTrue(Path(ruta_logo).is_file())
+                self.assertIsNotNone(ruta)
+                self.assertTrue(Path(ruta).is_file())
 
     def test_consulta_presenta_area_central_y_panel_de_historial_activo(self):
         respuesta = self.client.get("/")
