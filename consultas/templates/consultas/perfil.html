@@ -8,6 +8,7 @@
 {% endblock %}
 
 {% block content %}
+    <div class="distribucion-perfil">
     <section class="panel-perfil tarjeta">
         <h1>Completa tu perfil</h1>
         <p class="enlace-regreso">
@@ -40,4 +41,15 @@
             aria-live="polite"
         ></p>
     </section>
+    <aside class="panel-lateral tarjeta" aria-labelledby="titulo-lateral-perfil">
+        <h2 id="titulo-lateral-perfil">Sobre tu perfil</h2>
+        <ul class="lista-lateral">
+            <li>La institución educativa es necesaria para usar las consultas y los documentos.</li>
+            <li>Tus datos se guardan de forma protegida.</li>
+            <li>Puedes cambiarla cuando quieras.</li>
+            <li>No ingreses datos personales sensibles en tus consultas.</li>
+        </ul>
+        <p><a href="{% url 'consultas:planes' %}">Ver mi plan y vigencia</a></p>
+    </aside>
+    </div>
 {% endblock %}

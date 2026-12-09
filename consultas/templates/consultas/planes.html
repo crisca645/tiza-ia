@@ -56,6 +56,15 @@
                     <article class="tarjeta-plan">
                         <h2>{{ elemento.plan.name }}</h2>
                         <p class="precio-plan">{{ elemento.precio_visible }}</p>
+                        <ul class="beneficios-plan">
+                            {% if elemento.plan.slug == "avanzado" %}
+                                <li>Todo lo del plan Básico</li>
+                                <li>Generación de borradores de documentos: resoluciones, actas, circulares y respuestas a derechos de petición</li>
+                            {% else %}
+                                <li>Consultas jurídicas educativas con inteligencia artificial</li>
+                                <li>Historial de consultas guardado de forma protegida</li>
+                            {% endif %}
+                        </ul>
                         <form
                             action="{% url 'consultas:iniciar_pago' elemento.plan.slug %}"
                             method="post"

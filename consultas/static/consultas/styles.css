@@ -43,9 +43,13 @@ html {
 }
 
 body {
+    display: flex;
+    flex-direction: column;
     min-height: 100vh;
     margin: 0;
-    background: var(--fondo-pagina);
+    background:
+        url("images/fondo_pagina.svg") right 2rem bottom 5rem / min(34rem, 45vw) no-repeat fixed,
+        var(--fondo-pagina);
     color: var(--color-carbon);
     font-family: var(--fuente-texto);
     font-size: 1rem;
@@ -236,9 +240,36 @@ textarea {
     color: var(--color-bosque);
 }
 
+/* ---------- Pie de página ---------- */
+
+.pie {
+    border-top: 3px solid var(--color-salvia);
+    background: var(--color-bosque);
+    color: var(--color-salvia-claro);
+    font-size: 0.875rem;
+}
+
+.pie-interior {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    width: min(100% - 2rem, var(--ancho-contenido));
+    margin: 0 auto;
+    padding: 1.25rem 0;
+}
+
+.pie-marca {
+    color: var(--color-marfil);
+    font-family: var(--fuente-titulos);
+    font-weight: 600;
+}
+
 /* ---------- Estructura ---------- */
 
 .pagina {
+    flex: 1 0 auto;
     width: min(100% - 2rem, var(--ancho-contenido));
     margin: 0 auto;
     padding: 2rem 0 3rem;
@@ -266,7 +297,7 @@ textarea {
 .distribucion-consulta {
     display: grid;
     grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
     gap: 1.5rem;
 }
 
@@ -276,6 +307,7 @@ textarea {
 }
 
 .panel-consulta {
+    align-self: start;
     position: sticky;
     top: 1.5rem;
     max-height: calc(100vh - 3rem);
@@ -283,7 +315,53 @@ textarea {
 }
 
 .panel-historial {
-    min-height: 24rem;
+    min-height: 28rem;
+}
+
+.ideas-consulta {
+    margin-top: 1.5rem;
+}
+
+#mensajes:not(:empty) ~ .ideas-consulta {
+    display: none;
+}
+
+.ideas-consulta h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+}
+
+.ideas-consulta p {
+    margin: 0 0 1rem;
+    color: var(--texto-secundario);
+}
+
+.ideas-consulta ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ideas-consulta button {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio);
+    background: var(--fondo-suave);
+    color: var(--color-bosque);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ideas-consulta button:hover {
+    border-color: var(--color-salvia);
+    background: var(--color-marfil);
 }
 
 .panel-historial h2 {
@@ -631,6 +709,38 @@ textarea {
     margin: 0 auto;
 }
 
+.distribucion-documentos,
+.distribucion-perfil {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.distribucion-documentos .panel-documentos,
+.distribucion-perfil .panel-perfil {
+    width: auto;
+    margin: 0;
+}
+
+.panel-lateral h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+}
+
+.panel-lateral h2:not(:first-child) {
+    margin-top: 1.5rem;
+}
+
+.lista-lateral {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.lista-lateral li + li {
+    margin-top: 0.4rem;
+}
+
 .formulario-documento {
     display: grid;
     gap: 0.6rem;
@@ -644,7 +754,7 @@ textarea {
 /* ---------- Planes y pago ---------- */
 
 .panel-planes {
-    width: min(100%, 52rem);
+    width: min(100%, 64rem);
     margin: 0 auto;
 }
 
@@ -663,6 +773,30 @@ textarea {
     border-top: 0.25rem solid var(--color-bosque);
     border-radius: var(--radio);
     background: var(--color-blanco);
+}
+
+.beneficios-plan {
+    flex: 1;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.beneficios-plan li {
+    position: relative;
+    padding-left: 1.5rem;
+}
+
+.beneficios-plan li + li {
+    margin-top: 0.5rem;
+}
+
+.beneficios-plan li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--color-salvia);
+    font-weight: 700;
 }
 
 .tarjeta-plan h2 {
@@ -864,13 +998,6 @@ textarea {
     margin: 0;
 }
 
-.portada-aviso {
-    grid-column: 1 / -1;
-    margin: 0;
-    color: var(--texto-secundario);
-    font-size: 0.875rem;
-}
-
 @media (max-width: 56rem) {
     .portada {
         grid-template-columns: minmax(0, 1fr);
@@ -880,6 +1007,11 @@ textarea {
 /* ---------- Pantallas pequeñas ---------- */
 
 @media (max-width: 56rem) {
+    .distribucion-documentos,
+    .distribucion-perfil {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .distribucion-consulta {
         grid-template-columns: minmax(0, 1fr);
     }

@@ -8,6 +8,7 @@
 {% endblock %}
 
 {% block content %}
+    <div class="distribucion-documentos">
     <section class="panel-documentos tarjeta">
         <h1>Generar un documento</h1>
         <p>
@@ -46,4 +47,20 @@
             aria-live="polite"
         ></p>
     </section>
+    <aside class="panel-lateral tarjeta" aria-labelledby="titulo-lateral-documentos">
+        <h2 id="titulo-lateral-documentos">Documentos que puedes generar</h2>
+        <ul class="lista-lateral">
+            {% for valor, nombre in tipos %}
+                <li>{{ nombre|capfirst }}</li>
+            {% endfor %}
+        </ul>
+        <h2>Para un mejor borrador</h2>
+        <ul class="lista-lateral">
+            <li>Cuenta qué ocurrió, cuándo y cuál es el objetivo del documento.</li>
+            <li>Menciona la norma o el reglamento que aplica, si lo conoces.</li>
+            <li>Usa cargos o roles en lugar de nombres propios.</li>
+            <li>Después puedes pedir ajustes desde tus consultas.</li>
+        </ul>
+    </aside>
+    </div>
 {% endblock %}
