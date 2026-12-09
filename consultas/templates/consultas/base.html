@@ -28,8 +28,8 @@
                 {% url 'consultas:planes' as url_planes %}
                 {% url 'consultas:perfil' as url_perfil %}
                 {% url 'consultas:documentos' as url_documentos %}
-                <a href="{{ url_inicio }}"{% if request.path == url_inicio %} aria-current="page"{% endif %}>Consultas</a>
                 {% if user.is_authenticated %}
+                    <a href="{{ url_inicio }}"{% if request.path == url_inicio %} aria-current="page"{% endif %}>Consultas</a>
                     <a href="{{ url_documentos }}"{% if request.path == url_documentos %} aria-current="page"{% endif %}>Documentos</a>
                     <a href="{{ url_planes }}"{% if request.path == url_planes %} aria-current="page"{% endif %}>Planes</a>
                     <a href="{{ url_perfil }}"{% if request.path == url_perfil %} aria-current="page"{% endif %}>Mi perfil</a>
